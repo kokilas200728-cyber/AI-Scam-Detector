@@ -1,0 +1,11 @@
+
+{
+  "name": "AI Scam Detector",
+  "short_name": "Scam Detector",
+  "description": "Check suspicious messages for common scam warning signs.",
+  "start_url": "./AI_Scam_Detector.html",
+  "display": "standalone",
+  "background_color": "#5945c5",
+  "theme_color": "#5945c5",
+  "orientation": "portrait"
+}
