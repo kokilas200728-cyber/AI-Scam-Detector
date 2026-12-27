@@ -2,255 +2,130 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scam message checker</title>
-<meta name="claude:search" content="Paste an SMS, WhatsApp message or link to see common scam warning signs and a low, medium or high risk result. A simple scam and phishing checker that runs in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Detector</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(120deg, #526be8, #8148ad);
-  color: #25304a;
-}
-
-main {
-  max-width: 1000px;
-  margin: auto;
-  padding: 45px 25px;
-}
-
-h1 {
-  text-align: center;
-  color: white;
-  font-size: 36px;
-  margin-bottom: 10px;
-}
-
-main > p {
-  text-align: center;
-  color: white;
-  margin-bottom: 30px;
-}
-
-textarea {
-  width: 100%;
-  min-height: 160px;
-  padding: 18px;
-  font-size: 16px;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  resize: vertical;
-}
-
-button {
-  display: block;
-  width: 100%;
-  padding: 15px;
-  margin-top: 18px;
-  background: linear-gradient(90deg, #526be8, #8148ad);
-  color: white;
-  border: none;
-  border-radius: 9px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  opacity: 0.9;
-}
-
-#out {
-  margin-top: 25px;
-  padding: 22px;
-  background: white;
-  border-radius: 12px;
-  border-left: 6px solid #526be8;
-}
-
-/* Main purple-blue background */
-:root {
-  --high: #e53935;
-  --med: #ff9800;
-  --low: #2e9d50;
-}
-body {
-  background: linear-gradient(135deg, #5145c5, #8274e8);
-}
-
-/* Dashboard */
-.dashboard {
-  background: rgba(255,255,255,0.15);
-  padding: 25px;
-  border: 1px solid white;
-  border-radius: 18px;
-}
-
-/* Separate navigation tabs */
-.tabs {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-
-.tab-btn {
-  flex: 1;
-  background: white;
-  color: #5945a5;
-  border: 2px solid #d9d2f5;
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.tab-btn.active {
-  background: #5945c5;
-  color: white;
-}
-
-/* White checker and results boxes */
-.checker-card,
-.results-card {
-  background: white;
-  color: #25304a;
-  padding: 25px;
-  border: 2px solid #dedaf0;
-  border-radius: 15px;
-  margin-bottom: 22px;
-}
-
-/* Message input */
-textarea {
-  background: white;
-  color: #25304a;
-  border: 2px solid #b9b9c9;
-  border-radius: 10px;
-}
-
-/* Analyze button */
-#go {
-  background: linear-gradient(135deg, #5945c5, #8875f5);
-  color: white;
-  border: none;
-  border-radius: 10px;
-}
-
-/* Four statistics cards */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.stat-card {
-  background: white;
-  color: #25304a;
-  padding: 20px;
-  border: 2px solid #dedaf0;
-  border-radius: 14px;
-  text-align: center;
-}
-
-.stat-card p {
-  color: #5945c5;
-  font-size: 26px;
-  font-weight: bold;
-}
-
-/* Risk result colors */
-#out {
-  border: 2px solid #dedaf0;
-  border-left: 7px solid var(--c, #5945c5);
-  background: white;
-  color: #25304a;
-  padding: 18px;
-  border-radius: 12px;
-}
-
-#out h2 {
-  color: var(--c, #5945c5);
-}
-
-/* Mobile layout */
-@media (max-width: 650px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
+*{box-sizing:border-box}
+:root{--high:#e53935;--med:#e68900;--low:#2e9d50}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(135deg,#5145c5,#8274e8);color:#25304a}
+main{max-width:1000px;margin:auto;padding:40px 22px}
+h1{text-align:center;color:#fff;font-size:34px;margin:0 0 8px}
+.sub{text-align:center;color:#fff;margin:0 0 26px}
+.dashboard{background:rgba(255,255,255,.15);padding:24px;border:1px solid #fff;border-radius:18px}
+.tabs{display:flex;gap:12px;margin-bottom:20px}
+button{font:bold 16px Arial,sans-serif;cursor:pointer;border:none;border-radius:10px;padding:13px;color:#fff;background:linear-gradient(135deg,#5945c5,#8875f5)}
+button:hover{opacity:.9}
+.tab-btn{flex:1;background:#fff;color:#5945a5;border:2px solid #d9d2f5}
+.tab-btn.active{background:#5945c5;color:#fff}
+.card{background:#fff;padding:24px;border:2px solid #dedaf0;border-radius:15px;margin-bottom:20px}
+h2{margin:0 0 10px}
+textarea,input{width:100%;font:16px Arial,sans-serif;padding:14px;border:2px solid #b9b9c9;border-radius:10px;color:#25304a;background:#fff;margin-top:6px}
+textarea{min-height:130px;resize:vertical}
+.go{display:block;width:100%;margin-top:14px}
+.out{margin-top:18px;padding:16px;border:2px solid #dedaf0;border-left:7px solid var(--c,#5945c5);border-radius:12px}
+.out h3{margin:0 0 6px;color:var(--c,#5945c5);font-size:22px}
+.small{background:#eee9fb;color:#5945a5;display:inline-block;width:auto;margin:8px 8px 0 0;padding:9px 14px;font-size:14px}
+a.small{text-decoration:none;font:bold 14px Arial,sans-serif;border-radius:10px}
+.fbtn.on{background:#5945c5;color:#fff}
+.reportbox{margin-top:12px;padding:14px;background:#f6f4fd;border-radius:10px}
+.reportbox textarea{min-height:200px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:#fff;padding:16px;border:2px solid #dedaf0;border-radius:14px;text-align:center}
+.stat h4{margin:0}.stat p{margin:10px 0 0;color:#5945c5;font-size:28px;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align:top}
+.tag{font-weight:bold}.high{color:var(--high)}.med{color:var(--med)}.low{color:var(--low)}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar span.l{width:110px}.bar i{display:block;height:16px;border-radius:8px;min-width:3px}
+.note{color:#fff;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.tabs{flex-direction:column}main{padding:24px 12px}.dashboard{padding:14px}.card{padding:16px}h1{font-size:26px}button,input{min-height:48px}}
 </style>
-
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#5945c5">
-
 </head>
 <body>
 <main>
-  <header class="dashboard-header">
-    <h1>Welcome to Scam Detector</h1>
-    <p>Detect suspicious messages and protect yourself from online scams.</p>
-  </header>
+<h1>Scam Detector</h1>
+<p class="sub">Check messages and phone numbers. Everything runs on your device.</p>
+<div class="dashboard">
+<div class="tabs">
+ <button class="tab-btn active" data-tab="single">Single Message</button>
+ <button class="tab-btn" data-tab="batch">Batch Analysis</button>
+ <button class="tab-btn" data-tab="analytics">Analytics</button>
+ <button class="tab-btn" data-tab="guide">Scam Guide</button>
+</div>
 
-  <div class="dashboard">
-
-    <div class="tabs">
-      <button class="tab-btn active" type="button">Single Message</button>
-      <button class="tab-btn" type="button">Batch Analysis</button>
-      <button class="tab-btn" type="button">Analytics</button>
-    </div>
-
-    <section class="checker-card">
-      <label for="msg">Enter your message:</label>
-
-      <textarea id="msg"
-        aria-label="Message to check"
-        placeholder="Paste your SMS, WhatsApp message or link here..."></textarea>
-
-      <button id="go" type="button">Analyze Message</button>
-
-      <div id="out" aria-live="polite" hidden></div>
-    </section>
-
-    <section class="stats">
-      
-<section class="stats">
-  <div class="stat-card">
-    <h3>Total Messages</h3>
-    <p id="totalMessages">0</p>
-  </div>
-
-  <div class="stat-card">
-    <h3>Scams Detected</h3>
-    <p id="scamsDetected">0</p>
-  </div>
-
-  <div class="stat-card">
-    <h3>Legitimate</h3>
-    <p id="legitimate">0</p>
-  </div>
-
-  <div class="stat-card">
-    <h3>Average Risk Score</h3>
-    <p id="averageScore">0</p>
-  </div>
+<section id="tab-single">
+ <div class="card">
+  <h2>Check a message</h2>
+  <label for="msg">Paste an SMS, WhatsApp message or link:</label>
+  <textarea id="msg" placeholder="Paste your message here..."></textarea>
+  <button class="go" id="go">Analyze Message</button>
+  <div class="out" id="out" hidden></div>
+ </div>
+ <div class="card">
+  <h2>Check a phone number</h2>
+  <label for="ph">Enter the number that called or messaged you:</label>
+  <input id="ph" placeholder="+91 98765 43210">
+  <button class="go" id="phgo">Check Number</button>
+  <div class="out" id="phout" hidden></div>
+ </div>
+ <div class="card">
+  <h2>Check a link and sender</h2>
+  <label for="lk">Paste the suspicious link:</label>
+  <input id="lk" placeholder="https://...">
+  <label for="sd" style="display:block;margin-top:10px">Who sent it? Name or number shown (optional):</label>
+  <input id="sd" placeholder="VM-HDFCBK or +91 98765 43210">
+  <button class="go" id="lkgo">Check Link / Sender</button>
+  <div class="out" id="lkout" hidden></div>
+  <p><small><b>Can a website find the real person who sent it?</b> No. Only the phone company or police can trace a sender, through an official complaint. This tool can show the link's real website, spot look-alike sites, and check how the sender appears. WhatsApp shows a "Forwarded" label above a message, but pasting the text loses that label, so check it on your phone.</small></p>
+ </div>
 </section>
 
-    </section>
+<section id="tab-batch" hidden>
+ <div class="card">
+  <h2>Batch analysis</h2>
+  <label for="batch">Paste many messages, one message per line:</label>
+  <textarea id="batch" style="min-height:190px" placeholder="Message 1&#10;Message 2&#10;Message 3"></textarea>
+  <button class="go" id="bgo">Analyze All</button>
+  <div id="bout"></div>
+ </div>
+</section>
 
-    <p class="safety-note">
-      This tool checks common warning signs only.
-      Always verify suspicious messages through official channels.
-      Never share your OTP or password.
-    </p>
+<section id="tab-guide" hidden><div class="card"><h2>Common scams and what to do</h2><div id="guideList"></div><p><b>If you think you are being scammed:</b> stop, do not click or pay, and do not share any OTP. If money was lost, call 1930 at once.</p></div></section>
 
-  </div>
+<section id="tab-analytics" hidden>
+ <div class="card"><h2>Show history for</h2>
+  <button class="small fbtn on" data-f="all">All time</button><button class="small fbtn" data-f="today">Today</button><button class="small fbtn" data-f="yest">Yesterday</button>
+  <div style="margin-top:8px"><label for="fdate">Or pick any date:</label><input type="date" id="fdate" style="max-width:220px"></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><h4>Total Checked</h4><p id="sTotal">0</p></div>
+  <div class="stat"><h4>Scams Detected</h4><p id="sScam">0</p></div>
+  <div class="stat"><h4>Looks Safe</h4><p id="sSafe">0</p></div>
+  <div class="stat"><h4>Average Risk</h4><p id="sAvg">0%</p></div>
+ </div>
+ <div class="card"><h2>Risk levels</h2><div id="bars"></div></div>
+ <div class="card"><h2>Most common warning signs</h2><div id="signs"></div></div>
+ <div class="card"><h2>Recent checks</h2><div id="recent"></div>
+  <button class="small" id="csv">Download CSV</button><button class="small" id="clear">Clear history</button>
+ </div>
+</section>
+
+<div class="card"><h2>Report a scam</h2><p>Got a scam call or message? Report it on the official government sites.</p><a class="small" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">Report calls and messages</a><a class="small" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report cyber fraud</a><p><b>Lost money? Call 1930 right now.</b></p></div>
+
+<p class="note">This tool checks common warning signs only. A low risk result does not mean something is safe. Never share your OTP or password. Privacy: your checks stay on this device. If the shared database is switched on, reporting a number sends only that number, never your message or personal details. If you lost money in India, call 1930 or report at cybercrime.gov.in. Report suspicious calls and messages at sancharsaathi.gov.in.</p>
+</div>
 </main>
+
 <script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const level=s=>s>=5?["High risk","high"]:s>=2?["Medium risk","med"]:["Low risk","low"];
+const pct=s=>Math.min(s*10,100);
+
+// [pattern, points, reason]
 const rules=[
 [/\b(otp|pin|cvv|password)\b/i,3,"Mentions an OTP, PIN, CVV or password. Never share these."],
 [/urgent|immediately|within \d+ ?(hours?|hrs?|minutes?)|today only|blocked|suspend|disconnect/i,2,"Creates urgency or threatens to block something."],
@@ -260,47 +135,236 @@ const rules=[
 [/https?:\/\/\d{1,3}(\.\d{1,3}){3}/i,3,"Link uses a number address instead of a website name."],
 [/http:\/\//i,1,"Link is not using HTTPS."],
 [/\.apk\b|anydesk|teamviewer|install (this|the) app/i,3,"Asks you to install an app or give remote access."],
-[/work from home|part.?time job|earn (rs|₹|\$)|daily income/i,2,"Offers easy money or a job."]
+[/work from home|part.?time job|earn (rs|₹|\$)|daily income/i,2,"Offers easy money or a job."],
+[/forwarded|forward (this|it|to)|send (this )?to (all|everyone|10)|share (this )?with (all|\d+)|pass it on/i,1,"Looks like a forwarded or chain message. Do not trust it just because many people shared it."]
 ];
-document.getElementById("go").onclick=()=>{
- const t=document.getElementById("msg").value.trim(),o=document.getElementById("out");
- o.hidden=false;
- if(!t){o.style.setProperty("--c","var(--med)");o.textContent="Paste a message first, then check it.";return}
- const hits=rules.filter(r=>r[0].test(t)),score=hits.reduce((s,r)=>s+r[1],0);
 
-// Update dashboard statistics
-window.totalChecked = (window.totalChecked || 0) + 1;
+function last10(raw){return String(raw).replace(/\D/g,"").slice(-10)}
 
-const isScam = score >= 2;
+function phoneCheck(raw){
+ const hits=[],add=(w,t)=>hits.push([w,t]);
+ const s=String(raw).trim(),digits=s.replace(/[^\d+]/g,"");
+ const intl=digits.startsWith("+")||digits.startsWith("00");
+ let d=digits.replace(/^\+|^00/,"");
+ const indian=!intl||d.startsWith("91");
+ if(intl&&!d.startsWith("91"))add(3,"International number. Unknown foreign callers are a common scam source, including one-ring callback scams.");
+ let n=d;
+ if(indian){
+  if(n.startsWith("91")&&n.length===12)n=n.slice(2);
+  else if(n.length===11&&n.startsWith("0"))n=n.slice(1);
+  if(n.length!==10)add(2,"This is not a normal 10-digit Indian mobile number.");
+  else if(!/^[6-9]/.test(n))add(2,"Indian mobile numbers start with 6, 7, 8 or 9.");
+ }
+ if(/^140/.test(n))add(2,"Numbers starting with 140 are used for telemarketing calls.");
+ if(/(\d)\1{5,}/.test(n))add(2,"Has many repeated digits, which is unusual for a real personal number.");
+ if(/0123456|1234567|2345678|3456789|9876543|8765432/.test(n))add(1,"Has sequential digits.");
+ if(n.length>=10&&load("sd_reported").includes(last10(n)))add(5,"You reported this number as a scam before.");
+ return hits;
+}
 
-window.scamsFound = (window.scamsFound || 0) + (isScam ? 1 : 0);
-window.legitimateFound = (window.legitimateFound || 0) + (!isScam ? 1 : 0);
+function extractNumbers(t){
+ return (t.match(/\+?\d[\d\s-]{8,14}\d/g)||[]).filter(x=>{const l=x.replace(/\D/g,"").length;return l>=10&&l<=13});
+}
 
-document.getElementById("totalMessages").textContent = window.totalChecked;
-document.getElementById("scamsDetected").textContent = window.scamsFound;
-document.getElementById("legitimate").textContent = window.legitimateFound;
+const API=""; // set to your server address, e.g. "http://localhost:5000". Empty = works offline.
+const GUIDE=[["KYC or bank update","A message says your account will be blocked unless you update KYC using a link. Banks never ask for this by link or call. Open your bank's official app instead."],["Fake courier or customs fee","You are told a parcel is held and you must pay a small fee. Check the tracking on the courier's own app."],["Prize or lottery","You won something you never entered. Real prizes never ask you to pay first."],["Fake job offer","Easy money for liking videos or working from home, often asking for a deposit. Real employers do not charge you."],["Remote access apps","A caller asks you to install AnyDesk or TeamViewer. This gives them control of your phone. Never do it."],["Family emergency","An unknown number says it is a relative who needs money now. Call the real person on their old number first."]];
+$("guideList").innerHTML=GUIDE.map(g=>`<p><b>${esc(g[0])}</b><br>${esc(g[1])}</p>`).join("");
+const SHORT=["bit.ly","tinyurl.com","t.co","cutt.ly","goo.gl","rb.gy","is.gd","ow.ly","shorturl.at"];
+const BRANDS={sbi:["sbi.co.in","onlinesbi.sbi"],hdfc:["hdfcbank.com"],icici:["icicibank.com"],paytm:["paytm.com"],amazon:["amazon.in","amazon.com"],flipkart:["flipkart.com"],phonepe:["phonepe.com"],irctc:["irctc.co.in"],aadhaar:["uidai.gov.in"],incometax:["incometax.gov.in"],whatsapp:["whatsapp.com"]};
 
-const average = (window.scamsFound + window.legitimateFound) > 0
-  ? ((window.scamsFound + window.legitimateFound) / window.totalChecked * 100).toFixed(0)
-  : 0;
+function linkCheck(raw,inMsg){
+ const hits=[],add=(w,t)=>hits.push([w,t]);
+ const s=raw.trim().replace(/[.,;)]+$/,"");
+ const had=/^https?:\/\//i.test(s);
+ let u;
+ try{u=new URL(had?s:"http://"+s)}catch(e){return {domain:"",hits:[[2,"This does not look like a valid link."]]}}
+ const dom=u.hostname.toLowerCase(),tokens=dom.split(/[.\-]/);
+ if(!inMsg){
+  if(had&&u.protocol==="http:")add(1,"Link is not using HTTPS.");
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(dom))add(3,"Link uses a number address instead of a website name.");
+  if(SHORT.includes(dom))add(2,"Shortened link: the real destination is hidden. Do not open it.");
+ }
+ if(dom.includes("xn--"))add(3,"Uses look-alike (punycode) characters to imitate another website.");
+ if(u.username)add(3,"Contains an @ sign, which can hide the real website.");
+ if(dom.split(".").length>=5)add(1,"Has many sub-parts in the website name, a trick to look official.");
+ if(/\.(xyz|top|click|link|icu|buzz|rest|cfd|sbs|vip)$/.test(dom))add(2,"Website ending is often seen in scam links.");
+ Object.keys(BRANDS).forEach(b=>{
+  if(tokens.includes(b)&&!BRANDS[b].some(o=>dom===o||dom.endsWith("."+o)))
+   add(4,"Uses the name '"+b+"' but is not the usual official site ("+BRANDS[b].join(" or ")+").");
+ });
+ if(tokens.some(t=>["kyc","verify","update","refund","reward","prize","claim","bonus"].includes(t)))add(2,"Website name contains words scammers use, like kyc, verify or refund.");
+ if(s.length>100)add(1,"Very long link, often used to hide the real address.");
+ return {domain:dom,hits};
+}
 
-document.getElementById("averageScore").textContent = average + "%";
+function senderCheck(raw){
+ const hits=[],info=[],s=raw.trim();
+ if(!s)return {hits,info};
+ if(/^\+?[\d\s-]{10,15}$/.test(s)){
+  hits.push([2,"Sent from a personal mobile number. Banks, couriers and government services normally send SMS from a registered name like VM-HDFCBK, not a 10-digit number."]);
+  phoneCheck(s).forEach(h=>hits.push(h));
+ }else if(/^[A-Z]{2}-[A-Z0-9]{3,8}$/i.test(s)){
+  info.push("This looks like a registered SMS sender name. Check the spelling carefully: scammers use look-alike names, and sender names can be faked.");
+ }else if(s.includes("@")){
+  const d=s.split("@").pop().toLowerCase();
+  linkCheck(d,true).hits.forEach(h=>hits.push(h));
+  info.push("Email sender: the part after @ ("+d+") must be the company's official website.");
+ }else info.push("Unknown sender format. Compare it with the official name on the company's own website or app.");
+ return {hits,info};
+}
 
- const [label,c]=score>=5?["High risk","high"]:score>=2?["Medium risk","med"]:["Low risk","low"];
- o.style.setProperty("--c",`var(--${c})`);
- o.innerHTML=`<h2>${label}</h2>`+(hits.length?`<ul>${hits.map(r=>`<li>${r[2]}</li>`).join("")}</ul>`:"<p>No common warning signs found.</p>")+"<p>Do not click links or reply until you confirm with the official app or number.</p>";
+$("lkgo").onclick=()=>{
+ const l=$("lk").value.trim(),sd=$("sd").value.trim(),o=$("lkout");
+ if(!l&&!sd){o.hidden=false;o.style.setProperty("--c","var(--med)");o.textContent="Enter a link or a sender first.";return}
+ let hits=[],dom="";
+ if(l){const r=linkCheck(l,false);dom=r.domain;hits=hits.concat(r.hits)}
+ const sr=senderCheck(sd);hits=hits.concat(sr.hits);
+ const score=hits.reduce((s,h)=>s+h[0],0);
+ record("link",l||sd,score,hits);
+ const pre=(dom?`<p><b>Real website:</b> ${esc(dom)}<br><small>The name between https:// and the first / decides where the link really goes.</small></p>`:"")+sr.info.map(i=>`<p>${esc(i)}</p>`).join("");
+ show(o,score,hits,pre,{kind:"link",text:(l+" "+sd).trim()});
+};
+
+function analyze(t){
+ const hits=rules.filter(r=>r[0].test(t)).map(r=>[r[1],r[2]]);
+ extractNumbers(t).forEach(n=>phoneCheck(n).forEach(h=>hits.push([h[0],"Number "+n.trim()+": "+h[1]])));
+ (t.match(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi)||[]).forEach(u=>{const r=linkCheck(u,true);r.hits.forEach(h=>hits.push([h[0],"Link "+r.domain+": "+h[1]]))});
+ if(/(do not|don't|never) share/i.test(t)){for(let i=hits.length-1;i>=0;i--)if(hits[i][1].startsWith("Mentions an OTP"))hits.splice(i,1)}
+ return {score:hits.reduce((s,h)=>s+h[0],0),hits};
+}
+
+function record(type,text,score,hits){
+ const h=load("sd_history");
+ const d=new Date(),p=n=>String(n).padStart(2,"0");
+ h.push({time:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,type,text:text.slice(0,80),score,reasons:hits.map(x=>x[1])});
+ save("sd_history",h.slice(-500));
+}
+
+function show(el,score,hits,extra,ctx){
+ const [label,c]=level(score);
+ el.hidden=false;
+ el._ctx=ctx?{kind:ctx.kind,text:ctx.text,hits}:null;
+ if(ctx&&score>=2)extra=(extra||"")+'<p><button class="small repscam">Report this scam</button><a class="small" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Scam alert: a message like this was flagged as "+label+" by Scam Detector. Never share your OTP or click unknown links.")+'">Warn family on WhatsApp</a></p><div class="reportbox" hidden></div>';
+ el.style.setProperty("--c",`var(--${c})`);
+ el.innerHTML=`<h3>${label} (${pct(score)}%)</h3>`+
+  (hits.length?`<ul>${hits.map(h=>`<li>${esc(h[1])}</li>`).join("")}</ul>`:"<p>No common warning signs found.</p>")+
+  "<p>Do not click links or reply until you confirm with the official app or number.</p>"+(extra||"");
+}
+
+$("go").onclick=()=>{
+ const t=$("msg").value.trim(),o=$("out");
+ if(!t){o.hidden=false;o.style.setProperty("--c","var(--med)");o.textContent="Paste a message first.";return}
+ const r=analyze(t);record("message",t,r.score,r.hits);show(o,r.score,r.hits,"",{kind:"message",text:t});
+};
+
+let lastNumber="";
+$("phgo").onclick=async()=>{
+ const t=$("ph").value.trim(),o=$("phout");
+ if(!t){o.hidden=false;o.style.setProperty("--c","var(--med)");o.textContent="Enter a phone number first.";return}
+ const hits=phoneCheck(t);
+ if(API){try{const r=await (await fetch(API+"/api/check/"+last10(t))).json();if(r.warn)hits.push([5,"Reported as a scam by "+r.reports+" different users."])}catch(e){}}
+ const score=hits.reduce((s,h)=>s+h[0],0);
+ lastNumber=t;record("phone",t,score,hits);
+ show(o,score,hits,'<button class="small" id="rep">Report this number as scam</button><p><small>This checks the number pattern and your own reports only. It cannot look up a national scam database, so a low result does not prove a number is safe.</small></p>',{kind:"phone number",text:t});
+};
+document.addEventListener("click",e=>{
+ const cl=e.target.classList;
+ if(cl.contains("repscam")){
+  const out=e.target.closest(".out"),c=out._ctx,box=out.querySelector(".reportbox");
+  if(!c)return;
+  const txt=["Subject: Suspicious "+c.kind+" - complaint",
+   "Date and time: "+new Date().toLocaleString(),
+   "Type: "+c.kind,
+   "Details: "+c.text.slice(0,500),
+   "",
+   "Why it looks like a scam:"].concat(c.hits.map(h=>"- "+h[1])).concat(["",
+   "I did not share any OTP, PIN or password. I am reporting this so action can be taken.",
+   "(Add your own name and contact details only on the official portal.)"]).join("\n");
+  box.hidden=false;
+  box.innerHTML='<b>Your complaint text (you can edit it):</b><textarea class="rtext">'+esc(txt)+'</textarea>'+
+   '<button class="small copyrep">Copy complaint</button>'+
+   '<a class="small" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">Report calls and messages</a>'+
+   '<a class="small" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report cyber fraud</a>'+
+   '<p><b>If you lost money, call 1930 right now.</b> The sooner you call, the better the chance of stopping the payment.</p>';
+  return;
+ }
+ if(cl.contains("copyrep")){
+  const ta=e.target.closest(".reportbox").querySelector(".rtext");
+  ta.select();
+  (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).catch(()=>document.execCommand("copy")).then(()=>{e.target.textContent="Copied"},()=>{e.target.textContent="Copied"});
+  return;
+ }
+ if(e.target.id==="rep"){
+  const k=last10(lastNumber),l=load("sd_reported");
+  if(k&&!l.includes(k)){l.push(k);save("sd_reported",l)}
+  if(API&&k)fetch(API+"/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({number:k,category:"scam",summary:""})}).catch(()=>{});
+  e.target.textContent="Reported on this device";e.target.disabled=true;
+ }
+});
+
+$("bgo").onclick=()=>{
+ const lines=$("batch").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ if(!lines.length){$("bout").innerHTML="<p>Paste at least one message.</p>";return}
+ let rows="",scams=0;
+ lines.forEach((t,i)=>{
+  const r=analyze(t);record("batch",t,r.score,r.hits);
+  const [label,c]=level(r.score);if(r.score>=2)scams++;
+  rows+=`<tr><td>${i+1}</td><td>${esc(t.slice(0,70))}</td><td class="tag ${c}">${label}</td><td>${esc(r.hits[0]?r.hits[0][1]:"No warning signs")}</td></tr>`;
+ });
+ $("bout").innerHTML=`<p><b>${lines.length}</b> messages checked, <b>${scams}</b> look like scams.</p><div style="overflow-x:auto"><table><tr><th>#</th><th>Message</th><th>Risk</th><th>Main reason</th></tr>${rows}</table></div>`;
+};
+
+let filt="all";
+function dayKey(back){
+ const d=new Date();d.setDate(d.getDate()-back);
+ const p=n=>String(n).padStart(2,"0");
+ return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function filtered(){
+ const h=load("sd_history");
+ if(filt==="all")return h;
+ const key=filt==="today"?dayKey(0):filt==="yest"?dayKey(1):filt;
+ return h.filter(x=>x.time.startsWith(key));
+}
+document.querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{
+ filt=b.dataset.f;$("fdate").value="";
+ document.querySelectorAll(".fbtn").forEach(x=>x.classList.toggle("on",x===b));
+ renderAnalytics();
+});
+$("fdate").onchange=e=>{
+ if(!e.target.value)return;
+ filt=e.target.value;
+ document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("on"));
+ renderAnalytics();
+};
+function renderAnalytics(){
+ const h=filtered(),n=h.length;
+ const scams=h.filter(x=>x.score>=2).length;
+ $("sTotal").textContent=n;$("sScam").textContent=scams;$("sSafe").textContent=n-scams;
+ $("sAvg").textContent=(n?Math.round(h.reduce((s,x)=>s+pct(x.score),0)/n):0)+"%";
+ const cnt={high:0,med:0,low:0};h.forEach(x=>cnt[level(x.score)[1]]++);
+ const names={high:"High risk",med:"Medium risk",low:"Low risk"};
+ $("bars").innerHTML=Object.keys(cnt).map(k=>`<div class="bar"><span class="l">${names[k]}</span><i style="width:${n?cnt[k]/n*70:0}%;background:var(--${k})"></i><b>${cnt[k]}</b></div>`).join("");
+ const rc={};h.forEach(x=>x.reasons.forEach(r=>{const k=r.replace(/^Number [^:]*: /,"");rc[k]=(rc[k]||0)+1}));
+ const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $("signs").innerHTML=top.length?"<ol>"+top.map(t=>`<li>${esc(t[0])} <b>(${t[1]})</b></li>`).join("")+"</ol>":"<p>No data yet. Check some messages first.</p>";
+ $("recent").innerHTML=n?`<div style="overflow-x:auto"><table><tr><th>Time</th><th>Type</th><th>Text</th><th>Risk</th></tr>${h.slice(-(filt==="all"?10:500)).reverse().map(x=>{const [l,c]=level(x.score);return `<tr><td>${esc(x.time)}</td><td>${esc(x.type)}</td><td>${esc(x.text)}</td><td class="tag ${c}">${l}</td></tr>`}).join("")}</table></div>`:"<p>No checks found for this period.</p>";
+}
+
+document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab-btn").forEach(x=>x.classList.toggle("active",x===b));
+ ["single","batch","analytics","guide"].forEach(t=>$("tab-"+t).hidden=(t!==b.dataset.tab));
+ if(b.dataset.tab==="analytics")renderAnalytics();
+});
+
+$("clear").onclick=()=>{if(confirm("Clear all history on this device?")){save("sd_history",[]);renderAnalytics()}};
+$("csv").onclick=()=>{
+ const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=[["time","type","text","risk_percent"]].concat(filtered().map(x=>[x.time,x.type,x.text,pct(x.score)]));
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(",")).join("\n")],{type:"text/csv"}));
+ a.download="scam-detector-history.csv";a.click();
 };
 </script>
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("Scam Detector is ready"))
-      .catch(error => console.log("Service worker error:", error));
-  });
-}
-</script>
-
 </body>
 </html>
