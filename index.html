@@ -27,6 +27,7 @@ textarea{min-height:130px;resize:vertical}
 .small{background:#eee9fb;color:#5945a5;display:inline-block;width:auto;margin:8px 8px 0 0;padding:9px 14px;font-size:14px}
 a.small{text-decoration:none;font:bold 14px Arial,sans-serif;border-radius:10px}
 .fbtn.on{background:#5945c5;color:#fff}
+.typebox{margin-top:12px;padding:14px;background:#f6f4fd;border-radius:10px}
 .reportbox{margin-top:12px;padding:14px;background:#f6f4fd;border-radius:10px}
 .reportbox textarea{min-height:200px;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
@@ -38,6 +39,10 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
 .bar{display:flex;align-items:center;gap:10px;margin:8px 0}
 .bar span.l{width:110px}.bar i{display:block;height:16px;border-radius:8px;min-width:3px}
 .note{color:#fff;font-size:14px}
+.langbar{max-width:1000px;margin:0 auto 14px;display:flex;justify-content:flex-end;align-items:center;gap:10px;color:#fff}
+.langbar select{width:auto;min-width:170px;margin:0;padding:10px;border-radius:10px;border:2px solid #dedaf0;font: bold 15px Arial,sans-serif;color:#5945a5;background:#fff}
+#shot{padding:12px}.langbar label{font-weight:bold}
+@media(max-width:650px){.langbar{justify-content:space-between;flex-wrap:wrap}.langbar select{flex:1}}
 [hidden]{display:none!important}
 @media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.tabs{flex-direction:column}main{padding:24px 12px}.dashboard{padding:14px}.card{padding:16px}h1{font-size:26px}button,input{min-height:48px}}
 </style>
@@ -45,7 +50,9 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
 <body>
 <main>
 <h1>Scam Detector</h1>
-<p class="sub">Check messages and phone numbers. Everything runs on your device.</p>
+<p class="sub" id="subtitle">Check messages and phone numbers. Everything runs on your device.</p>
+<div class="langbar"><label for="language">Language / மொழி / भाषा</label>
+<select id="language" aria-label="Choose language"><option value="en">English</option><option value="ta">தமிழ் (Tamil)</option><option value="hi">हिन्दी (Hindi)</option></select></div>
 <div class="dashboard">
 <div class="tabs">
  <button class="tab-btn active" data-tab="single">Single Message</button>
@@ -61,6 +68,16 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
   <textarea id="msg" placeholder="Paste your message here..."></textarea>
   <button class="go" id="go">Analyze Message</button>
   <div class="out" id="out" hidden></div>
+ </div>
+ <div class="card">
+  <h2>Check a screenshot</h2>
+  <p>Upload a screenshot of an SMS or chat. Text is read on this device.</p>
+  <label for="shot">Choose screenshot (JPG, PNG or WEBP):</label>
+  <input id="shot" type="file" accept="image/png,image/jpeg,image/webp">
+  <img id="shotPreview" alt="Screenshot preview" hidden style="display:none;max-width:100%;max-height:320px;margin-top:12px;border-radius:10px;border:1px solid #dedaf0">
+  <button class="go" id="ocrgo" disabled>Read Screenshot</button>
+  <p id="ocrStatus" aria-live="polite"><small>OCR supports English, Tamil and Hindi. Language data may need to download the first time.</small></p>
+  <div class="out" id="ocrout" hidden></div>
  </div>
  <div class="card">
   <h2>Check a phone number</h2>
@@ -118,11 +135,86 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
 </main>
 
 <script>
+const LANG={
+ ta:{
+ "Check messages and phone numbers. Everything runs on your device.":"செய்திகள் மற்றும் தொலைபேசி எண்களைச் சரிபார்க்கவும். அனைத்தும் உங்கள் சாதனத்திலேயே செயல்படும்.",
+ "Single Message":"ஒரு செய்தி", "Batch Analysis":"பல செய்தி பகுப்பாய்வு", "Analytics":"புள்ளிவிவரங்கள்", "Scam Guide":"மோசடி வழிகாட்டி",
+ "Check a message":"செய்தியைச் சரிபார்க்கவும்", "Paste an SMS, WhatsApp message or link:":"SMS, WhatsApp செய்தி அல்லது இணைப்பை ஒட்டவும்:", "Analyze Message":"செய்தியைப் பகுப்பாய்வு செய்",
+ "Check a screenshot":"ஸ்கிரீன்ஷாட்டைச் சரிபார்க்கவும்", "Upload a screenshot of an SMS or chat. Text is read on this device.":"SMS அல்லது அரட்டை ஸ்கிரீன்ஷாட்டை பதிவேற்றவும். உரை இந்தச் சாதனத்திலேயே வாசிக்கப்படும்.", "Choose screenshot (JPG, PNG or WEBP):":"ஸ்கிரீன்ஷாட்டைத் தேர்ந்தெடுக்கவும் (JPG, PNG அல்லது WEBP):", "Read Screenshot":"ஸ்கிரீன்ஷாட்டிலிருந்து உரையைப் படி", "Analyze Screenshot":"ஸ்கிரீன்ஷாட்டைப் பகுப்பாய்வு செய்",
+ "Check a phone number":"தொலைபேசி எண்ணைச் சரிபார்க்கவும்", "Enter the number that called or messaged you:":"உங்களை அழைத்த அல்லது செய்தி அனுப்பிய எண்ணை உள்ளிடவும்:", "Check Number":"எண்ணைச் சரிபார்க்கவும்",
+ "Check a link and sender":"இணைப்பு மற்றும் அனுப்புநரைச் சரிபார்க்கவும்", "Paste the suspicious link:":"சந்தேகமான இணைப்பை ஒட்டவும்:", "Who sent it? Name or number shown (optional):":"யார் அனுப்பியது? காட்டப்படும் பெயர் அல்லது எண் (விருப்பத்தேர்வு):", "Check Link / Sender":"இணைப்பு / அனுப்புநரைச் சரிபார்க்கவும்",
+ "Batch analysis":"பல செய்தி பகுப்பாய்வு", "Paste many messages, one message per line:":"பல செய்திகளை ஒவ்வொரு வரியிலும் ஒன்றாக ஒட்டவும்:", "Analyze All":"அனைத்தையும் பகுப்பாய்வு செய்",
+ "Common scams and what to do":"பொதுவான மோசடிகள் மற்றும் செய்ய வேண்டியவை", "Show history for":"வரலாற்றைக் காண்க", "All time":"முழு காலம்", "Today":"இன்று", "Yesterday":"நேற்று", "Or pick any date:":"அல்லது தேதியைத் தேர்ந்தெடுக்கவும்:", "Total Checked":"மொத்தம் சரிபார்க்கப்பட்டவை", "Scams Detected":"கண்டறியப்பட்ட மோசடிகள்", "Looks Safe":"பாதுகாப்பாகத் தெரிகிறது", "Average Risk":"சராசரி ஆபத்து", "Risk levels":"ஆபத்து நிலைகள்", "Most common warning signs":"அடிக்கடி காணப்படும் எச்சரிக்கை அறிகுறிகள்", "Recent checks":"சமீபத்திய சரிபார்ப்புகள்", "Download CSV":"CSV பதிவிறக்கு", "Clear history":"வரலாற்றை அழி", "Report a scam":"மோசடியைப் புகாரளிக்கவும்", "Got a scam call or message? Report it on the official government sites.":"மோசடி அழைப்பு அல்லது செய்தி வந்ததா? அதிகாரப்பூர்வ அரசு இணையதளங்களில் புகாரளிக்கவும்.", "Report calls and messages":"அழைப்புகள் மற்றும் செய்திகளைப் புகாரளிக்கவும்", "Report cyber fraud":"இணைய மோசடியைப் புகாரளிக்கவும்", "Lost money? Call 1930 right now.":"பணம் இழந்துவிட்டீர்களா? உடனே 1930-ஐ அழைக்கவும்.",
+ "High risk":"அதிக ஆபத்து", "Medium risk":"நடுத்தர ஆபத்து", "Low risk":"குறைந்த ஆபத்து", "No common warning signs found.":"பொதுவான எச்சரிக்கை அறிகுறிகள் எதுவும் இல்லை.", "Do not click links or reply until you confirm with the official app or number.":"அதிகாரப்பூர்வ செயலி அல்லது எண்ணின் மூலம் உறுதிப்படுத்தும் வரை இணைப்புகளைத் திறக்கவோ பதிலளிக்கவோ வேண்டாம்.",
+ "Mentions an OTP, PIN, CVV or password. Never share these.":"OTP, PIN, CVV அல்லது கடவுச்சொல்லைக் குறிப்பிடுகிறது. இவற்றை ஒருபோதும் பகிர வேண்டாம்.", "Creates urgency or threatens to block something.":"அவசரத்தை உருவாக்குகிறது அல்லது ஏதாவது முடக்கப்படும் என மிரட்டுகிறது.", "Promises a prize or reward.":"பரிசு அல்லது வெகுமதி தருவதாகக் கூறுகிறது.", "Asks you to verify or update personal details.":"தனிப்பட்ட விவரங்களைச் சரிபார்க்க அல்லது புதுப்பிக்கக் கேட்கிறது.", "Uses a shortened or redirect link that hides where it goes.":"செல்லும் இடத்தை மறைக்கும் சுருக்கப்பட்ட இணைப்பைப் பயன்படுத்துகிறது.", "Link is not using HTTPS.":"இணைப்பு HTTPS பாதுகாப்பைப் பயன்படுத்தவில்லை.", "Website ending is often seen in scam links.":"இந்த இணையதள முடிவு மோசடி இணைப்புகளில் அடிக்கடி காணப்படுகிறது.", "Asks you to install an app or give remote access.":"ஒரு செயலியை நிறுவ அல்லது தொலைநிலை அணுகலை வழங்கக் கேட்கிறது.", "Offers easy money or a job.":"எளிதாகப் பணம் அல்லது வேலை தருவதாகக் கூறுகிறது.", "Looks like a forwarded or chain message. Do not trust it just because many people shared it.":"இது பகிரப்பட்ட அல்லது தொடர் செய்தி போலத் தெரிகிறது. பலர் பகிர்ந்ததால் மட்டும் நம்ப வேண்டாம்.", "Mentions a held parcel, courier or customs fee.":"நிறுத்தி வைக்கப்பட்ட பார்சல், கூரியர் அல்லது சுங்கக் கட்டணத்தைக் குறிப்பிடுகிறது.", "Mentions an electricity or power-supply threat.":"மின்சாரம் துண்டிக்கப்படும் என மிரட்டுகிறது.",
+ "KYC or bank update":"KYC அல்லது வங்கி விவரப் புதுப்பிப்பு", "A message says your account will be blocked unless you update KYC using a link. Banks never ask for this by link or call. Open your bank's official app instead.":"இணைப்பு மூலம் KYC புதுப்பிக்காவிட்டால் கணக்கு முடக்கப்படும் எனச் செய்தி கூறுகிறது. வங்கிகள் இணைப்பு அல்லது அழைப்பு மூலம் இதைக் கேட்காது. வங்கியின் அதிகாரப்பூர்வ செயலியைத் திறக்கவும்.",
+ "Fake courier or customs fee":"போலி கூரியர் அல்லது சுங்கக் கட்டணம்", "You are told a parcel is held and you must pay a small fee. Check the tracking on the courier's own app.":"பார்சல் நிறுத்தி வைக்கப்பட்டுள்ளதாகவும் சிறிய கட்டணம் செலுத்த வேண்டும் என்றும் கூறப்படும். கூரியரின் அதிகாரப்பூர்வ செயலியில் கண்காணிக்கவும்.",
+ "Prize or lottery":"பரிசு அல்லது லாட்டரி மோசடி", "You won something you never entered. Real prizes never ask you to pay first.":"நீங்கள் பங்கேற்காத போட்டியில் வென்றதாகக் கூறப்படும். உண்மையான பரிசுகளுக்கு முன்பணம் கேட்கப்படாது.",
+ "Fake job offer":"போலி வேலை வாய்ப்பு", "Easy money for liking videos or working from home, often asking for a deposit. Real employers do not charge you.":"வீட்டிலிருந்து வேலை அல்லது வீடியோக்களை விரும்புவதற்கு எளிதான பணம் தருவதாகக் கூறி முன்பணம் கேட்கலாம். உண்மையான நிறுவனங்கள் கட்டணம் வசூலிக்காது.",
+ "Remote access apps":"தொலைநிலை அணுகல் செயலிகள்", "A caller asks you to install AnyDesk or TeamViewer. This gives them control of your phone. Never do it.":"AnyDesk அல்லது TeamViewer நிறுவுமாறு அழைப்பவர் கேட்கலாம். இதனால் உங்கள் தொலைபேசியைக் கட்டுப்படுத்த முடியும். ஒருபோதும் நிறுவ வேண்டாம்.",
+ "Family emergency":"குடும்ப அவசரநிலை மோசடி", "An unknown number says it is a relative who needs money now. Call the real person on their old number first.":"உறவினர் என்று கூறி தெரியாத எண்ணிலிருந்து உடனே பணம் கேட்கலாம். முதலில் அவர்களின் பழைய எண்ணை அழைத்து உறுதிப்படுத்தவும்.",
+ "This tool checks common warning signs only. A low risk result does not mean something is safe. Never share your OTP or password.":"இந்தக் கருவி பொதுவான எச்சரிக்கை அறிகுறிகளை மட்டுமே சரிபார்க்கிறது. குறைந்த ஆபத்து முடிவு பாதுகாப்பானது என்று அர்த்தமல்ல. OTP அல்லது கடவுச்சொல்லைப் பகிர வேண்டாம்.",
+ "No data yet. Check some messages first.":"இன்னும் தரவு இல்லை. முதலில் சில செய்திகளைச் சரிபார்க்கவும்.", "No checks found for this period.":"இந்தக் காலத்திற்கு சரிபார்ப்புகள் இல்லை.",
+ "Likely scam type (a best guess from keywords)":"சாத்தியமான மோசடி வகை (சொற்களின் அடிப்படையிலான கணிப்பு)", "What it targets:":"எதை குறிவைக்கிறது:", "Who to contact:":"யாரைத் தொடர்புகொள்ள வேண்டும்:", "If you are in danger or being threatened, call 112. Check numbers on official sites, as they can change.":"ஆபத்தில் இருந்தாலோ மிரட்டப்பட்டாலோ 112-ஐ அழைக்கவும். எண்கள் மாறக்கூடும் என்பதால் அதிகாரப்பூர்வ தளங்களில் சரிபார்க்கவும்.", "Report this scam":"இந்த மோசடியைப் புகாரளிக்கவும்", "Warn family on WhatsApp":"WhatsApp-இல் குடும்பத்தினரை எச்சரிக்கவும்", "Report this number as scam":"இந்த எண்ணை மோசடி எனப் புகாரளிக்கவும்", "Your complaint text (you can edit it):":"உங்கள் புகார் உரை (திருத்தலாம்):", "Copy complaint":"புகாரை நகலெடு", "Copied":"நகலெடுக்கப்பட்டது", "What it targets":"எதை குறிவைக்கிறது", "OTP or card fraud":"OTP அல்லது அட்டை மோசடி", "KYC or personal details scam":"KYC அல்லது தனிப்பட்ட விவர மோசடி", "Prize or lottery scam":"பரிசு அல்லது லாட்டரி மோசடி", "Fake job or easy-money scam":"போலி வேலை அல்லது எளிதான பண மோசடி", "Remote-access scam":"தொலைநிலை அணுகல் மோசடி", "Fake courier or customs scam":"போலி கூரியர் அல்லது சுங்க மோசடி", "Electricity bill scam":"மின்சாரக் கட்டண மோசடி", "Telemarketing or spam calls":"விளம்பர அல்லது ஸ்பேம் அழைப்புகள்", "Fake website (phishing)":"போலி இணையதளம் (ஃபிஷிங்)", "Unknown international caller":"தெரியாத சர்வதேச அழைப்பாளர்", "General suspicious message":"பொதுவான சந்தேகச் செய்தி", "Your bank's official number or app":"உங்கள் வங்கியின் அதிகாரப்பூர்வ எண் அல்லது செயலி", "1930 (National Cyber Crime Helpline)":"1930 (தேசிய இணையக் குற்ற உதவி எண்)", "Do not call back":"மீண்டும் அழைக்க வேண்டாம்", "This does not look like a valid link.":"இது சரியான இணைப்பாகத் தெரியவில்லை.", "Enter a link or a sender first.":"முதலில் இணைப்பு அல்லது அனுப்புநர் விவரத்தை உள்ளிடவும்.", "Enter a phone number first.":"முதலில் தொலைபேசி எண்ணை உள்ளிடவும்.", "Paste a message first.":"முதலில் செய்தியை ஒட்டவும்.", "Paste at least one message.":"குறைந்தது ஒரு செய்தியையாவது ஒட்டவும்."
+ },
+ hi:{
+ "Check messages and phone numbers. Everything runs on your device.":"संदेशों और फ़ोन नंबरों की जाँच करें। सब कुछ आपके डिवाइस पर ही चलता है।", "Single Message":"एक संदेश", "Batch Analysis":"कई संदेशों का विश्लेषण", "Analytics":"आँकड़े", "Scam Guide":"धोखाधड़ी मार्गदर्शिका",
+ "Check a message":"संदेश की जाँच करें", "Paste an SMS, WhatsApp message or link:":"SMS, WhatsApp संदेश या लिंक यहाँ डालें:", "Analyze Message":"संदेश का विश्लेषण करें", "Check a screenshot":"स्क्रीनशॉट की जाँच करें", "Upload a screenshot of an SMS or chat. Text is read on this device.":"SMS या चैट का स्क्रीनशॉट अपलोड करें। टेक्स्ट इसी डिवाइस पर पढ़ा जाएगा।", "Choose screenshot (JPG, PNG or WEBP):":"स्क्रीनशॉट चुनें (JPG, PNG या WEBP):", "Read Screenshot":"स्क्रीनशॉट पढ़ें", "Analyze Screenshot":"स्क्रीनशॉट का विश्लेषण करें",
+ "Check a phone number":"फ़ोन नंबर की जाँच करें", "Enter the number that called or messaged you:":"जिस नंबर से कॉल या संदेश आया, उसे दर्ज करें:", "Check Number":"नंबर जाँचें", "Check a link and sender":"लिंक और भेजने वाले की जाँच करें", "Paste the suspicious link:":"संदिग्ध लिंक यहाँ डालें:", "Who sent it? Name or number shown (optional):":"किसने भेजा? दिखाया गया नाम या नंबर (वैकल्पिक):", "Check Link / Sender":"लिंक / भेजने वाले की जाँच करें",
+ "Batch analysis":"कई संदेशों का विश्लेषण", "Paste many messages, one message per line:":"कई संदेश डालें, हर पंक्ति में एक संदेश:", "Analyze All":"सभी का विश्लेषण करें", "Common scams and what to do":"आम धोखाधड़ी और क्या करें", "Show history for":"इतिहास देखें", "All time":"सभी समय", "Today":"आज", "Yesterday":"कल", "Or pick any date:":"या कोई तारीख चुनें:", "Total Checked":"कुल जाँच", "Scams Detected":"धोखाधड़ी मिली", "Looks Safe":"सुरक्षित लगते हैं", "Average Risk":"औसत जोखिम", "Risk levels":"जोखिम स्तर", "Most common warning signs":"आम चेतावनी संकेत", "Recent checks":"हाल की जाँच", "Download CSV":"CSV डाउनलोड करें", "Clear history":"इतिहास मिटाएँ", "Report a scam":"धोखाधड़ी की रिपोर्ट करें", "Got a scam call or message? Report it on the official government sites.":"धोखाधड़ी वाली कॉल या संदेश मिला? आधिकारिक सरकारी वेबसाइट पर रिपोर्ट करें।", "Report calls and messages":"कॉल और संदेश की रिपोर्ट करें", "Report cyber fraud":"साइबर धोखाधड़ी की रिपोर्ट करें", "Lost money? Call 1930 right now.":"पैसे खो दिए? तुरंत 1930 पर कॉल करें।",
+ "High risk":"उच्च जोखिम", "Medium risk":"मध्यम जोखिम", "Low risk":"कम जोखिम", "No common warning signs found.":"कोई सामान्य चेतावनी संकेत नहीं मिला।", "Do not click links or reply until you confirm with the official app or number.":"आधिकारिक ऐप या नंबर से पुष्टि होने तक लिंक न खोलें और जवाब न दें।",
+ "Mentions an OTP, PIN, CVV or password. Never share these.":"OTP, PIN, CVV या पासवर्ड का उल्लेख है। इन्हें कभी साझा न करें।", "Creates urgency or threatens to block something.":"जल्दी करने का दबाव डालता है या कुछ बंद करने की धमकी देता है।", "Promises a prize or reward.":"इनाम या पुरस्कार देने का वादा करता है।", "Asks you to verify or update personal details.":"व्यक्तिगत जानकारी सत्यापित या अपडेट करने को कहता है।", "Uses a shortened or redirect link that hides where it goes.":"छोटा या रीडायरेक्ट लिंक इस्तेमाल करता है जो असली वेबसाइट छिपाता है।", "Link is not using HTTPS.":"लिंक HTTPS का उपयोग नहीं करता।", "Website ending is often seen in scam links.":"वेबसाइट का यह अंत धोखाधड़ी वाले लिंक में अक्सर दिखता है।", "Asks you to install an app or give remote access.":"ऐप इंस्टॉल करने या रिमोट एक्सेस देने को कहता है।", "Offers easy money or a job.":"आसानी से पैसे या नौकरी देने का वादा करता है।", "Looks like a forwarded or chain message. Do not trust it just because many people shared it.":"यह फ़ॉरवर्ड या चेन संदेश जैसा है। केवल इसलिए भरोसा न करें कि कई लोगों ने साझा किया है।", "Mentions a held parcel, courier or customs fee.":"रोके गए पार्सल, कूरियर या कस्टम शुल्क का उल्लेख करता है।", "Mentions an electricity or power-supply threat.":"बिजली काटने की धमकी देता है।",
+ "KYC or bank update":"KYC या बैंक अपडेट", "A message says your account will be blocked unless you update KYC using a link. Banks never ask for this by link or call. Open your bank's official app instead.":"संदेश कहता है कि लिंक से KYC अपडेट नहीं करने पर खाता बंद हो जाएगा। बैंक लिंक या कॉल से ऐसा नहीं माँगते। बैंक का आधिकारिक ऐप खोलें।", "Fake courier or customs fee":"नकली कूरियर या कस्टम शुल्क", "You are told a parcel is held and you must pay a small fee. Check the tracking on the courier's own app.":"कहा जाता है कि पार्सल रोका गया है और छोटा शुल्क देना होगा। कूरियर के आधिकारिक ऐप पर जाँचें।", "Prize or lottery":"इनाम या लॉटरी धोखाधड़ी", "You won something you never entered. Real prizes never ask you to pay first.":"कहा जाता है कि आपने ऐसा इनाम जीता है जिसमें भाग ही नहीं लिया। असली इनाम के लिए पहले पैसे नहीं माँगे जाते।", "Fake job offer":"नकली नौकरी का प्रस्ताव", "Easy money for liking videos or working from home, often asking for a deposit. Real employers do not charge you.":"वीडियो लाइक करने या घर से काम करने के बदले आसान पैसे का वादा करके जमा राशि माँगी जा सकती है। असली नियोक्ता शुल्क नहीं लेते।", "Remote access apps":"रिमोट एक्सेस ऐप", "A caller asks you to install AnyDesk or TeamViewer. This gives them control of your phone. Never do it.":"कॉल करने वाला AnyDesk या TeamViewer इंस्टॉल करने को कह सकता है। इससे उसे आपके फ़ोन का नियंत्रण मिल सकता है। ऐसा कभी न करें।", "Family emergency":"परिवार की आपात स्थिति का धोखा", "An unknown number says it is a relative who needs money now. Call the real person on their old number first.":"अज्ञात नंबर से कोई रिश्तेदार बनकर तुरंत पैसे माँग सकता है। पहले उस व्यक्ति के पुराने नंबर पर कॉल करके पुष्टि करें।",
+ "No data yet. Check some messages first.":"अभी डेटा नहीं है। पहले कुछ संदेश जाँचें।", "No checks found for this period.":"इस अवधि के लिए कोई जाँच नहीं मिली।",
+ "Likely scam type (a best guess from keywords)":"संभावित धोखाधड़ी का प्रकार (कीवर्ड के आधार पर अनुमान)", "What it targets:":"यह किसे निशाना बनाता है:", "Who to contact:":"किससे संपर्क करें:", "If you are in danger or being threatened, call 112. Check numbers on official sites, as they can change.":"यदि आप खतरे में हैं या धमकी मिल रही है, तो 112 पर कॉल करें। नंबर बदल सकते हैं, इसलिए आधिकारिक साइट पर जाँचें।", "Report this scam":"इस धोखाधड़ी की रिपोर्ट करें", "Warn family on WhatsApp":"WhatsApp पर परिवार को चेतावनी दें", "Report this number as scam":"इस नंबर को धोखाधड़ी के रूप में रिपोर्ट करें", "Your complaint text (you can edit it):":"आपकी शिकायत का टेक्स्ट (आप इसे बदल सकते हैं):", "Copy complaint":"शिकायत कॉपी करें", "Copied":"कॉपी हो गया", "OTP or card fraud":"OTP या कार्ड धोखाधड़ी", "KYC or personal details scam":"KYC या निजी जानकारी की धोखाधड़ी", "Prize or lottery scam":"इनाम या लॉटरी धोखाधड़ी", "Fake job or easy-money scam":"नकली नौकरी या आसान कमाई की धोखाधड़ी", "Remote-access scam":"रिमोट एक्सेस धोखाधड़ी", "Fake courier or customs scam":"नकली कूरियर या कस्टम शुल्क धोखाधड़ी", "Electricity bill scam":"बिजली बिल धोखाधड़ी", "Telemarketing or spam calls":"टेलीमार्केटिंग या स्पैम कॉल", "Fake website (phishing)":"नकली वेबसाइट (फ़िशिंग)", "Unknown international caller":"अज्ञात अंतरराष्ट्रीय कॉलर", "General suspicious message":"सामान्य संदिग्ध संदेश", "Your bank's official number or app":"आपके बैंक का आधिकारिक नंबर या ऐप", "1930 (National Cyber Crime Helpline)":"1930 (राष्ट्रीय साइबर अपराध हेल्पलाइन)", "Do not call back":"वापस कॉल न करें", "This does not look like a valid link.":"यह वैध लिंक नहीं लगता।", "Enter a link or a sender first.":"पहले लिंक या भेजने वाले का विवरण दर्ज करें।", "Enter a phone number first.":"पहले फ़ोन नंबर दर्ज करें।", "Paste a message first.":"पहले संदेश डालें।", "Paste at least one message.":"कम से कम एक संदेश डालें।"
+ }
+};
+let currentLang="en";
+const tr=s=>{
+ if(currentLang==="en")return s;
+ const dict=LANG[currentLang]||{};
+ let key=s;
+ // Dynamic result text may already be translated; map it back to English first
+ // so changing from Tamil to Hindi (or back) updates the same result.
+ for(const [english,translated] of Object.entries(dict)){if(translated===s){key=english;break;}}
+ return dict[key]||s;
+};
+const originalTextNodes=new WeakMap();
+function translatePage(){
+ document.documentElement.lang=currentLang==="ta"?"ta":currentLang;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;while(n=walker.nextNode()){
+  if(!originalTextNodes.has(n))originalTextNodes.set(n,n.nodeValue);
+  const original=originalTextNodes.get(n),trim=original.trim();
+  if(!trim)continue;
+  const translated=tr(trim);
+  n.nodeValue=original.replace(trim,translated);
+ }
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
+  if(!el.dataset.enPlaceholder)el.dataset.enPlaceholder=el.placeholder;
+  el.placeholder=tr(el.dataset.enPlaceholder);
+ });
+ const ocr=$('ocrgo');if(ocr)ocr.textContent=tr("Read Screenshot");
+}
+// Watch only newly added elements. Do not watch characterData: translatePage()
+// changes text nodes itself, which otherwise triggers an expensive feedback loop.
+let translationQueued=false;
+const languageObserver=new MutationObserver(records=>{
+ if(currentLang==="en" || translationQueued) return;
+ const hasNewElements=records.some(record=>record.addedNodes && record.addedNodes.length);
+ if(!hasNewElements) return;
+ translationQueued=true;
+ requestAnimationFrame(()=>{
+  translationQueued=false;
+  translatePage();
+ });
+});
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const level=s=>s>=5?["High risk","high"]:s>=2?["Medium risk","med"]:["Low risk","low"];
+const level=s=>s>=5?[tr("High risk"),"high"]:s>=2?[tr("Medium risk"),"med"]:[tr("Low risk"),"low"];
 const pct=s=>Math.min(s*10,100);
 
 // [pattern, points, reason]
@@ -136,7 +228,9 @@ const rules=[
 [/http:\/\//i,1,"Link is not using HTTPS."],
 [/\.apk\b|anydesk|teamviewer|install (this|the) app/i,3,"Asks you to install an app or give remote access."],
 [/work from home|part.?time job|earn (rs|₹|\$)|daily income/i,2,"Offers easy money or a job."],
-[/forwarded|forward (this|it|to)|send (this )?to (all|everyone|10)|share (this )?with (all|\d+)|pass it on/i,1,"Looks like a forwarded or chain message. Do not trust it just because many people shared it."]
+[/forwarded|forward (this|it|to)|send (this )?to (all|everyone|10)|share (this )?with (all|\d+)|pass it on/i,1,"Looks like a forwarded or chain message. Do not trust it just because many people shared it."],
+[/(parcel|courier|package).*(held|pending|customs|fee|pay)|customs fee|redelivery fee/i,2,"Mentions a held parcel, courier or customs fee."],
+[/electricity|power (supply|cut)/i,1,"Mentions an electricity or power-supply threat."]
 ];
 
 function last10(raw){return String(raw).replace(/\D/g,"").slice(-10)}
@@ -166,9 +260,28 @@ function extractNumbers(t){
  return (t.match(/\+?\d[\d\s-]{8,14}\d/g)||[]).filter(x=>{const l=x.replace(/\D/g,"").length;return l>=10&&l<=13});
 }
 
+const TYPES=[
+{m:/OTP, PIN, CVV/,name:"OTP or card fraud",aim:"Your bank account. With an OTP or PIN a scammer can approve payments from your account.",call:["1930 (National Cyber Crime Helpline)","The bank's official number, printed on the back of your card, to block the card"]},
+{m:/verify or update personal|like kyc/,name:"KYC or personal details scam",aim:"Your identity and bank details, used to take money or open accounts in your name.",call:["1930 (National Cyber Crime Helpline)","Your bank's official number or app"]},
+{m:/prize or reward/,name:"Prize or lottery scam",aim:"Your money. You are asked to pay a fee first for a prize that does not exist.",call:["1930 if you paid anything"]},
+{m:/easy money or a job/,name:"Fake job or easy-money scam",aim:"Your deposit or registration fee, and sometimes your bank details.",call:["1930 if you paid anything","cybercrime.gov.in to report the offer"]},
+{m:/install an app/,name:"Remote-access scam",aim:"Full control of your phone, so the scammer can see your OTPs and bank apps.",call:["1930 immediately","Your bank's official number to freeze your account"],extra:"Uninstall the app now and change your banking passwords."},
+{m:/parcel, courier/,name:"Fake courier or customs scam",aim:"A small fee payment and your card details.",call:["1930 if you paid","The courier's official customer care, from its own app or website"]},
+{m:/electricity or power/,name:"Electricity bill scam",aim:"A payment or your bank details, using a fake cut-off threat.",call:["Your electricity board's official number, from your bill","1930 if you paid"]},
+{m:/telemarketing/,name:"Telemarketing or spam calls",aim:"Your attention and personal data for sales.",call:["1909 (TRAI Do Not Disturb)"]},
+{m:/not the usual official site/,name:"Fake website (phishing)",aim:"Your login, card or bank details typed into a copy of a real site.",call:["1930 if you entered card or bank details","cybercrime.gov.in to report the site"],extra:"Change your passwords if you typed any."},
+{m:/International number/,name:"Unknown international caller",aim:"Your money, through callback charges or follow-up scams.",call:["Do not call back","sancharsaathi.gov.in to report the number"]}
+];
+function scamTypes(hits){const t=hits.map(h=>h[1]).join(" | ");return TYPES.filter(x=>x.m.test(t)).slice(0,3)}
+function typesHtml(hits){
+ const ts=scamTypes(hits);
+ const list=ts.length?ts:[{name:"General suspicious message",aim:"Your money or personal details.",call:["1930 if you lost money","sancharsaathi.gov.in to report calls and messages"]}];
+ return '<div class="typebox"><b>'+esc(tr("Likely scam type (a best guess from keywords)"))+'</b>'+list.map(x=>`<p><b>${esc(tr(x.name))}</b><br>${esc(tr("What it targets:"))} ${esc(tr(x.aim))}<br>${esc(tr("Who to contact:"))} ${x.call.map(v=>esc(tr(v))).join("; ")}${x.extra?"<br>"+esc(tr(x.extra)):""}</p>`).join("")+'<p><small>'+esc(tr("If you are in danger or being threatened, call 112. Check numbers on official sites, as they can change."))+'</small></p></div>';
+}
 const API=""; // set to your server address, e.g. "http://localhost:5000". Empty = works offline.
 const GUIDE=[["KYC or bank update","A message says your account will be blocked unless you update KYC using a link. Banks never ask for this by link or call. Open your bank's official app instead."],["Fake courier or customs fee","You are told a parcel is held and you must pay a small fee. Check the tracking on the courier's own app."],["Prize or lottery","You won something you never entered. Real prizes never ask you to pay first."],["Fake job offer","Easy money for liking videos or working from home, often asking for a deposit. Real employers do not charge you."],["Remote access apps","A caller asks you to install AnyDesk or TeamViewer. This gives them control of your phone. Never do it."],["Family emergency","An unknown number says it is a relative who needs money now. Call the real person on their old number first."]];
-$("guideList").innerHTML=GUIDE.map(g=>`<p><b>${esc(g[0])}</b><br>${esc(g[1])}</p>`).join("");
+function renderGuide(){$("guideList").innerHTML=GUIDE.map(g=>`<p><b>${esc(tr(g[0]))}</b><br>${esc(tr(g[1]))}</p>`).join("");}
+renderGuide();
 const SHORT=["bit.ly","tinyurl.com","t.co","cutt.ly","goo.gl","rb.gy","is.gd","ow.ly","shorturl.at"];
 const BRANDS={sbi:["sbi.co.in","onlinesbi.sbi"],hdfc:["hdfcbank.com"],icici:["icicibank.com"],paytm:["paytm.com"],amazon:["amazon.in","amazon.com"],flipkart:["flipkart.com"],phonepe:["phonepe.com"],irctc:["irctc.co.in"],aadhaar:["uidai.gov.in"],incometax:["incometax.gov.in"],whatsapp:["whatsapp.com"]};
 
@@ -236,19 +349,21 @@ function analyze(t){
 function record(type,text,score,hits){
  const h=load("sd_history");
  const d=new Date(),p=n=>String(n).padStart(2,"0");
- h.push({time:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,type,text:text.slice(0,80),score,reasons:hits.map(x=>x[1])});
- save("sd_history",h.slice(-500));
+ h.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),time:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`,type,text:text.slice(0,80),score,reasons:hits.map(x=>x[1])});
+ // Keep history in persistent browser storage. Do not automatically clear old checks.
+ try{localStorage.setItem("sd_history",JSON.stringify(h));}
+ catch(e){alert("History could not be saved. Your browser storage may be full or blocked. Export your history or free some browser storage.");}
 }
 
 function show(el,score,hits,extra,ctx){
  const [label,c]=level(score);
  el.hidden=false;
  el._ctx=ctx?{kind:ctx.kind,text:ctx.text,hits}:null;
- if(ctx&&score>=2)extra=(extra||"")+'<p><button class="small repscam">Report this scam</button><a class="small" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Scam alert: a message like this was flagged as "+label+" by Scam Detector. Never share your OTP or click unknown links.")+'">Warn family on WhatsApp</a></p><div class="reportbox" hidden></div>';
+ if(ctx&&score>=2)extra=(extra||"")+typesHtml(hits)+`<p><button class="small repscam">${esc(tr("Report this scam"))}</button><a class="small" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Scam alert: a message like this was flagged as "+label+" by Scam Detector. Never share your OTP or click unknown links.")}">${esc(tr("Warn family on WhatsApp"))}</a></p><div class="reportbox" hidden></div>`;
  el.style.setProperty("--c",`var(--${c})`);
  el.innerHTML=`<h3>${label} (${pct(score)}%)</h3>`+
-  (hits.length?`<ul>${hits.map(h=>`<li>${esc(h[1])}</li>`).join("")}</ul>`:"<p>No common warning signs found.</p>")+
-  "<p>Do not click links or reply until you confirm with the official app or number.</p>"+(extra||"");
+  (hits.length?`<ul>${hits.map(h=>`<li>${esc(tr(h[1]))}</li>`).join("")}</ul>`:"<p>No common warning signs found.</p>")+
+  `<p>${esc(tr("Do not click links or reply until you confirm with the official app or number."))}</p>`+(extra||"");
 }
 
 $("go").onclick=()=>{
@@ -265,7 +380,7 @@ $("phgo").onclick=async()=>{
  if(API){try{const r=await (await fetch(API+"/api/check/"+last10(t))).json();if(r.warn)hits.push([5,"Reported as a scam by "+r.reports+" different users."])}catch(e){}}
  const score=hits.reduce((s,h)=>s+h[0],0);
  lastNumber=t;record("phone",t,score,hits);
- show(o,score,hits,'<button class="small" id="rep">Report this number as scam</button><p><small>This checks the number pattern and your own reports only. It cannot look up a national scam database, so a low result does not prove a number is safe.</small></p>',{kind:"phone number",text:t});
+ show(o,score,hits,`<button class="small" id="rep">${esc(tr("Report this number as scam"))}</button><p><small>${currentLang==="ta"?"இது எண்ணின் வடிவத்தையும் உங்கள் சொந்த புகார்களையும் மட்டுமே சரிபார்க்கிறது. குறைந்த ஆபத்து முடிவு பாதுகாப்பானது என்பதை நிரூபிக்காது.":currentLang==="hi"?"यह केवल नंबर के पैटर्न और आपकी अपनी रिपोर्ट जाँचता है। कम जोखिम का मतलब यह नहीं कि नंबर सुरक्षित है।":"This checks the number pattern and your own reports only. A low result does not prove a number is safe."}</small></p>`,{kind:"phone number",text:t});
 };
 document.addEventListener("click",e=>{
  const cl=e.target.classList;
@@ -275,14 +390,15 @@ document.addEventListener("click",e=>{
   const txt=["Subject: Suspicious "+c.kind+" - complaint",
    "Date and time: "+new Date().toLocaleString(),
    "Type: "+c.kind,
+   "Likely scam type: "+(scamTypes(c.hits).map(t=>t.name).join(", ")||"Suspicious message"),
    "Details: "+c.text.slice(0,500),
    "",
    "Why it looks like a scam:"].concat(c.hits.map(h=>"- "+h[1])).concat(["",
    "I did not share any OTP, PIN or password. I am reporting this so action can be taken.",
    "(Add your own name and contact details only on the official portal.)"]).join("\n");
   box.hidden=false;
-  box.innerHTML='<b>Your complaint text (you can edit it):</b><textarea class="rtext">'+esc(txt)+'</textarea>'+
-   '<button class="small copyrep">Copy complaint</button>'+
+  box.innerHTML='<b>'+esc(tr("Your complaint text (you can edit it):"))+'</b><textarea class="rtext">'+esc(txt)+'</textarea>'+
+   '<button class="small copyrep">'+esc(tr("Copy complaint"))+'</button>'+
    '<a class="small" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">Report calls and messages</a>'+
    '<a class="small" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Report cyber fraud</a>'+
    '<p><b>If you lost money, call 1930 right now.</b> The sooner you call, the better the chance of stopping the payment.</p>';
@@ -309,9 +425,9 @@ $("bgo").onclick=()=>{
  lines.forEach((t,i)=>{
   const r=analyze(t);record("batch",t,r.score,r.hits);
   const [label,c]=level(r.score);if(r.score>=2)scams++;
-  rows+=`<tr><td>${i+1}</td><td>${esc(t.slice(0,70))}</td><td class="tag ${c}">${label}</td><td>${esc(r.hits[0]?r.hits[0][1]:"No warning signs")}</td></tr>`;
+  rows+=`<tr><td>${i+1}</td><td>${esc(t.slice(0,70))}</td><td class="tag ${c}">${label}</td><td>${esc(r.hits[0]?tr(r.hits[0][1]):tr("No warning signs"))}</td></tr>`;
  });
- $("bout").innerHTML=`<p><b>${lines.length}</b> messages checked, <b>${scams}</b> look like scams.</p><div style="overflow-x:auto"><table><tr><th>#</th><th>Message</th><th>Risk</th><th>Main reason</th></tr>${rows}</table></div>`;
+ $("bout").innerHTML=`<p><b>${lines.length}</b> ${currentLang==="ta"?"செய்திகள் சரிபார்க்கப்பட்டன":"messages checked"}, <b>${scams}</b> ${currentLang==="ta"?"மோசடியாக இருக்கலாம்":"look like scams"}.</p><div style="overflow-x:auto"><table><tr><th>#</th><th>Message</th><th>Risk</th><th>Main reason</th></tr>${rows}</table></div>`;
 };
 
 let filt="all";
@@ -343,12 +459,12 @@ function renderAnalytics(){
  $("sTotal").textContent=n;$("sScam").textContent=scams;$("sSafe").textContent=n-scams;
  $("sAvg").textContent=(n?Math.round(h.reduce((s,x)=>s+pct(x.score),0)/n):0)+"%";
  const cnt={high:0,med:0,low:0};h.forEach(x=>cnt[level(x.score)[1]]++);
- const names={high:"High risk",med:"Medium risk",low:"Low risk"};
+ const names={high:tr("High risk"),med:tr("Medium risk"),low:tr("Low risk")};
  $("bars").innerHTML=Object.keys(cnt).map(k=>`<div class="bar"><span class="l">${names[k]}</span><i style="width:${n?cnt[k]/n*70:0}%;background:var(--${k})"></i><b>${cnt[k]}</b></div>`).join("");
  const rc={};h.forEach(x=>x.reasons.forEach(r=>{const k=r.replace(/^Number [^:]*: /,"");rc[k]=(rc[k]||0)+1}));
  const top=Object.entries(rc).sort((a,b)=>b[1]-a[1]).slice(0,5);
- $("signs").innerHTML=top.length?"<ol>"+top.map(t=>`<li>${esc(t[0])} <b>(${t[1]})</b></li>`).join("")+"</ol>":"<p>No data yet. Check some messages first.</p>";
- $("recent").innerHTML=n?`<div style="overflow-x:auto"><table><tr><th>Time</th><th>Type</th><th>Text</th><th>Risk</th></tr>${h.slice(-(filt==="all"?10:500)).reverse().map(x=>{const [l,c]=level(x.score);return `<tr><td>${esc(x.time)}</td><td>${esc(x.type)}</td><td>${esc(x.text)}</td><td class="tag ${c}">${l}</td></tr>`}).join("")}</table></div>`:"<p>No checks found for this period.</p>";
+ $("signs").innerHTML=top.length?"<ol>"+top.map(t=>`<li>${esc(tr(t[0]))} <b>(${t[1]})</b></li>`).join("")+"</ol>":"<p>No data yet. Check some messages first.</p>";
+ $("recent").innerHTML=n?`<div style="overflow-x:auto"><table><tr><th>Time</th><th>Type</th><th>Text</th><th>Risk</th><th>Action</th></tr>${h.slice(-(filt==="all"?10:500)).reverse().map(x=>{const [l,c]=level(x.score);return `<tr><td>${esc(x.time)}</td><td>${esc(x.type)}</td><td>${esc(x.text)}</td><td class="tag ${c}">${l}</td><td><button class="small delete-check" data-id="${esc(x.id||"")}" type="button">Delete</button></td></tr>`}).join("")}</table></div><p><small>Only the latest 10 checks are shown in All time. Older checks remain saved and are included in analytics and CSV export.</small></p>`:"<p>No checks found for this period.</p>";
 }
 
 document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{
@@ -357,7 +473,16 @@ document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{
  if(b.dataset.tab==="analytics")renderAnalytics();
 });
 
-$("clear").onclick=()=>{if(confirm("Clear all history on this device?")){save("sd_history",[]);renderAnalytics()}};
+$("recent").addEventListener("click",e=>{
+ const b=e.target.closest(".delete-check");
+ if(!b)return;
+ if(!confirm("Delete only this check from history?"))return;
+ const id=b.dataset.id;
+ const h=load("sd_history");
+ const index=h.findIndex(x=>String(x.id||"")===id);
+ if(index>=0){h.splice(index,1);save("sd_history",h);renderAnalytics();}
+});
+$("clear").onclick=()=>{if(confirm("Delete ALL saved history on this device? This cannot be undone.")){save("sd_history",[]);renderAnalytics()}};
 $("csv").onclick=()=>{
  const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
  const rows=[["time","type","text","risk_percent"]].concat(filtered().map(x=>[x.time,x.type,x.text,pct(x.score)]));
@@ -365,6 +490,47 @@ $("csv").onclick=()=>{
  a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(",")).join("\n")],{type:"text/csv"}));
  a.download="scam-detector-history.csv";a.click();
 };
+
+
+// Language selector: translates page labels, generated results and the Scam Guide.
+$('language').addEventListener('change',e=>{
+ currentLang=e.target.value;
+ translatePage();
+ renderGuide();
+ if(!$('tab-analytics').hidden)renderAnalytics();
+});
+languageObserver.observe(document.body,{childList:true,subtree:true});
+translatePage();
+
+// Screenshot OCR runs locally in the browser. The OCR library and language data are fetched from its CDN.
+let selectedScreenshot=null;
+$('shot').addEventListener('change',e=>{
+ selectedScreenshot=e.target.files&&e.target.files[0]||null;
+ const preview=$('shotPreview');
+ if(selectedScreenshot){
+  if(!/^image\/(png|jpeg|webp)$/.test(selectedScreenshot.type)){selectedScreenshot=null;$('ocrStatus').textContent='Please choose a PNG, JPG or WEBP image.';$('ocrgo').disabled=true;return;}
+  preview.src=URL.createObjectURL(selectedScreenshot);preview.hidden=false;preview.style.display='block';$('ocrgo').disabled=false;$('ocrStatus').textContent='Screenshot ready. Select Read Screenshot.';
+ }else{preview.hidden=true;preview.style.display='none';$('ocrgo').disabled=true;}
+});
+$('ocrgo').addEventListener('click',async()=>{
+ if(!selectedScreenshot)return;
+ const btn=$('ocrgo'),status=$('ocrStatus'),out=$('ocrout');
+ btn.disabled=true;status.textContent=currentLang==='ta'?'படத்திலிருந்து உரை வாசிக்கப்படுகிறது...':currentLang==='hi'?'छवि से टेक्स्ट पढ़ा जा रहा है...':'Reading text from screenshot...';
+ try{
+  if(!window.Tesseract){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Could not load OCR library. Check your internet connection.'));document.head.appendChild(sc);});}
+  const langs=currentLang==='ta'?'eng+tam':currentLang==='hi'?'eng+hin':'eng+tam+hin';
+  const result=await Tesseract.recognize(selectedScreenshot,langs,{logger:m=>{if(m.status==='recognizing text')status.textContent=`Reading screenshot... ${Math.round((m.progress||0)*100)}%`;}});
+  const extracted=(result.data.text||'').trim();
+  if(!extracted)throw new Error('No readable text found. Try a clearer screenshot.');
+  $('msg').value=extracted;
+  const r=analyze(extracted);record('screenshot',extracted,r.score,r.hits);
+  show(out,r.score,r.hits,`<p><b>${currentLang==='ta'?'படத்திலிருந்து வாசிக்கப்பட்ட உரை':currentLang==='hi'?'स्क्रीनशॉट से पढ़ा गया टेक्स्ट':'Text read from screenshot'}:</b></p><textarea readonly style="min-height:100px">${esc(extracted)}</textarea>`,{kind:'screenshot message',text:extracted});
+  status.textContent=currentLang==='ta'?'உரை வாசிக்கப்பட்டது. முடிவு கீழே உள்ளது.':currentLang==='hi'?'टेक्स्ट पढ़ लिया गया। परिणाम नीचे है।':'Text extracted. The analysis result is below.';
+  out.scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(err){status.textContent=err.message||'Could not read this screenshot.';}
+ finally{btn.disabled=false;}
+});
+
 </script>
 </body>
 </html>
