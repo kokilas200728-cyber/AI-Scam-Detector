@@ -59,11 +59,48 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
 .menu-close{width:40px;height:40px;padding:0;margin:0;background:#eee9fb;color:#5945a5;border-radius:10px}
 .nav-item{display:block;width:100%;text-align:left;margin:6px 0;padding:14px;background:#f6f4fd;color:#25304a;border:2px solid transparent;border-radius:10px;font-size:16px}
 .nav-item.on{background:#5945c5;color:#fff}
+
+.gauge{display:block;width:200px;max-width:70%;margin:0 auto 8px}
+.gauge path{fill:none;stroke-width:16}
+.needle{transform-origin:100px 100px;transform:rotate(var(--a));animation:sweep 1s ease-out}
+@keyframes sweep{from{transform:rotate(-90deg)}to{transform:rotate(var(--a))}}
+@media(prefers-reduced-motion:reduce){.needle{animation:none}}
+.hl{margin-top:12px;padding:12px;background:#fff7f6;border-radius:10px}
+.hl mark{background:#ffd9d6;color:#b3261e;font-weight:bold;padding:0 3px;border-radius:4px}
+
+.bubble{background:#eef3ff;border-left:5px solid #5945c5;border-radius:14px;padding:14px;margin:10px 0}
+.todo{margin-top:12px;padding:12px;background:#f1faf3;border-radius:10px}
+.todo label{display:block;margin:8px 0;cursor:pointer}
+.todo input{width:auto;min-height:0;padding:0;margin:0 8px 0 0;vertical-align:middle}
+.todo input:checked+span{text-decoration:line-through;opacity:.6}
+.theme-btn{margin-left:auto;font-size:22px}
+body.dark{background:linear-gradient(135deg,#14112e,#2b2566);color:#e8eaf5}
+.dark .dashboard{background:rgba(0,0,0,.25);border-color:#4a5080}
+.dark .card,.dark .stat{background:#1f2340;color:#e8eaf5;border-color:#3a3f66}
+.dark .out{border-color:#3a3f66}
+.dark textarea,.dark input,.dark .langbar select{background:#2a2f4a;color:#fff;border-color:#4a5080}
+.dark .small{background:#3a3f66;color:#e6e0ff}
+.dark .typebox,.dark .reportbox,.dark .bubble{background:#2a2f4a}
+.dark .stat p{color:#b8a9ff}
+.dark td,.dark th{border-color:#3a3f66}
+.dark .hl{background:#3a2530}.dark .hl mark{background:#5a2a2a;color:#ffb3ad}
+.dark .todo{background:#243a2e}
+.dark .needle{stroke:#e8eaf5}.dark .gauge circle{fill:#e8eaf5}
+.dark .drawer{background:#1f2340}.dark .drawer-head{color:#fff}
+.dark .nav-item{background:#2a2f4a;color:#e8eaf5}.dark .nav-item.on{background:#5945c5;color:#fff}
+.dark .menu-btn{background:#2a2f4a;border-color:#4a5080}.dark .menu-btn span{background:#b8a9ff}
+.dark .menu-close{background:#3a3f66;color:#e6e0ff}
+
+.big-btn{color:#5945c5;font-size:18px;font-weight:bold}
+.dark .big-btn{color:#b8a9ff}
+body.big,.big p,.big li,.big label,.big td,.big th,.big input,.big textarea,.big select{font-size:20px;line-height:1.6}
+.big button,.big .small,.big .nav-item{font-size:19px}
+.big h1{font-size:40px}.big h2{font-size:28px}.big .out h3{font-size:28px}.big .topbar strong{font-size:24px}.big .note{font-size:17px}
 </style>
 </head>
 <body>
 <main>
-<div class="topbar"><button id="menuBtn" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><strong id="viewTitle">Check a message</strong></div>
+<div class="topbar"><button id="menuBtn" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><strong id="viewTitle">Check a message</strong><button id="bigBtn" class="menu-btn theme-btn big-btn" aria-label="Large text" aria-pressed="false">Aa</button><button id="themeBtn" class="menu-btn" aria-label="Switch to dark mode">🌙</button></div>
 <h1>Scam Detector</h1>
 <p class="sub" id="subtitle">Check messages and phone numbers. Everything runs on your device.</p>
 <div class="langbar"><label for="language">Language / மொழி / भाषा</label>
@@ -123,6 +160,14 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
  </div>
 </section>
 
+<section id="tab-daily" hidden><div class="card"><h2>Scam of the Day</h2><div id="dailyBox"></div></div></section>
+
+<section id="tab-call" hidden><div class="card"><h2>Check a call</h2><p>Tick everything that happened on the call.</p><div id="callList" class="todo"></div><label for="callNum">Caller's number (optional)</label><input id="callNum" placeholder="+91 98765 43210"><button class="go" id="callGo">Check Call</button><div class="out" id="callOut" hidden></div></div></section>
+
+<section id="tab-lost" hidden><div class="card"><h2>I lost money</h2><p>The first hours matter most. Do these steps in order.</p><div id="lostList" class="todo"></div><a class="small" href="tel:1930">Call 1930 now</a><a class="small" href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a><a class="small" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">sancharsaathi.gov.in</a></div></section>
+
+<section id="tab-qr" hidden><div class="card"><h2>Check a QR code</h2><p>Take a photo of the QR code, or choose a screenshot of it. We read it and show where it leads. We never open it for you.</p><label for="qrFile">Choose or take a photo of the QR code</label><input type="file" id="qrFile" accept="image/*" capture="environment"><button class="go" id="qrGo">Read QR Code</button><div class="out" id="qrOut" aria-live="polite" hidden></div></div></section>
+
 <section id="tab-guide" hidden><div class="card"><h2>Common scams and what to do</h2><div id="guideList"></div><p><b>If you think you are being scammed:</b> stop, do not click or pay, and do not share any OTP. If money was lost, call 1930 at once.</p></div></section>
 
 <section id="tab-analytics" hidden>
@@ -155,16 +200,20 @@ td,th{padding:9px;border-bottom:1px solid #dedaf0;text-align:left;vertical-align
 <button class="nav-item" data-view="message">Check a message</button>
 <button class="nav-item" data-view="screenshot">Check a screenshot</button>
 <button class="nav-item" data-view="phone">Check a phone number</button>
+<button class="nav-item" data-view="call">Check a call</button>
+<button class="nav-item" data-view="qr">Check a QR code</button>
 <button class="nav-item" data-view="link">Check a link and sender</button>
 <button class="nav-item" data-view="batch">Batch Analysis</button>
 <button class="nav-item" data-view="analytics">Analytics</button>
 <button class="nav-item" data-view="guide">Scam Guide</button>
+<button class="nav-item" data-view="daily">Scam of the Day</button>
+<button class="nav-item" data-view="lost">I lost money</button>
 <button class="nav-item" data-view="report">Report a scam</button>
 </nav>
 <script>
 const LANG={
  ta:{
- "Menu":"மெனு","Check a message":"செய்தியைச் சரிபார்க்கவும்","Check a screenshot":"ஸ்கிரீன்ஷாட்டைச் சரிபார்க்கவும்","Check a phone number":"தொலைபேசி எண்ணைச் சரிபார்க்கவும்","Check a link and sender":"இணைப்பு மற்றும் அனுப்புநரைச் சரிபார்க்கவும்","Batch Analysis":"பல செய்தி பகுப்பாய்வு","Analytics":"புள்ளிவிவரங்கள்","Scam Guide":"மோசடி வழிகாட்டி","Report a scam":"மோசடியைப் புகாரளிக்கவும்",
+ "Menu":"மெனு","Check a QR code":"QR குறியீட்டைச் சரிபார்க்கவும்","Take a photo of the QR code, or choose a screenshot of it. We read it and show where it leads. We never open it for you.":"QR குறியீட்டை புகைப்படம் எடுங்கள் அல்லது அதன் ஸ்கிரீன்ஷாட்டைத் தேர்ந்தெடுங்கள். அது எங்கே செல்கிறது என்று காட்டுவோம். நாங்கள் அதைத் திறக்க மாட்டோம்.","Choose or take a photo of the QR code":"QR குறியீட்டின் புகைப்படத்தைத் தேர்ந்தெடுக்கவும் அல்லது எடுக்கவும்","Read QR Code":"QR ஐப் படி","Listen":"கேளுங்கள்","Choose a photo first.":"முதலில் ஒரு புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.","No QR code found. Try a clearer, closer photo.":"QR குறியீடு கிடைக்கவில்லை. தெளிவான, அருகிலிருந்து எடுத்த புகைப்படத்தை முயற்சிக்கவும்.","This QR code is a payment request. Scanning it takes money from you, it never brings money to you.":"இந்த QR குறியீடு பணம் செலுத்தும் கோரிக்கை. இதை ஸ்கேன் செய்தால் உங்கள் பணம் செல்லும், பணம் வராது.","Check a call":"அழைப்பைச் சரிபார்க்கவும்","Tick everything that happened on the call.":"அழைப்பில் நடந்த அனைத்தையும் டிக் செய்யுங்கள்.","Caller's number (optional)":"அழைத்தவரின் எண் (விருப்பம்)","Check Call":"அழைப்பைச் சரிபார்","Tick at least one thing, or enter the caller's number.":"குறைந்தது ஒன்றை டிக் செய்யுங்கள் அல்லது எண்ணை உள்ளிடுங்கள்.","They asked for my OTP, PIN, CVV or password":"என் OTP, PIN, CVV அல்லது கடவுச்சொல்லைக் கேட்டார்கள்","They said they are police, CBI, customs or said I will be arrested":"தாங்கள் போலீஸ், CBI அல்லது சுங்க அதிகாரி என்றும், என்னைக் கைது செய்வோம் என்றும் கூறினார்கள்","They asked me to install an app (AnyDesk, TeamViewer or similar)":"ஒரு செயலியை (AnyDesk, TeamViewer போன்றவை) நிறுவச் சொன்னார்கள்","They asked for my Aadhaar, PAN, KYC or bank details":"என் ஆதார், PAN, KYC அல்லது வங்கி விவரங்களைக் கேட்டார்கள்","They said my account, SIM or electricity will be blocked or cut":"என் கணக்கு, சிம் அல்லது மின்சாரம் துண்டிக்கப்படும் என்றார்கள்","They said I won a prize, or offered a job or easy money":"எனக்குப் பரிசு விழுந்ததாக அல்லது வேலை, எளிதான பணம் தருவதாகச் சொன்னார்கள்","They talked about a held parcel, customs or courier fee":"நிறுத்தப்பட்ட பார்சல், சுங்கம் அல்லது கூரியர் கட்டணம் பற்றிப் பேசினார்கள்","They asked me to pay a fee or send money right now":"இப்போதே கட்டணம் செலுத்த அல்லது பணம் அனுப்பச் சொன்னார்கள்","They told me not to tell anyone or to stay on the call":"யாரிடமும் சொல்லக்கூடாது அல்லது அழைப்பிலேயே இருக்கச் சொன்னார்கள்","The call started with a recorded voice or 'press 1'":"அழைப்பு பதிவு செய்யப்பட்ட குரலுடன் அல்லது '1 ஐ அழுத்துங்கள்' என்று தொடங்கியது","Tells you to keep it secret or stay on the call. Real officials do not do this.":"ரகசியமாக வைக்க அல்லது அழைப்பிலேயே இருக்கச் சொல்கிறது. உண்மையான அதிகாரிகள் இப்படிச் செய்ய மாட்டார்கள்.","Started with a recorded voice or a request to press a key.":"பதிவு செய்யப்பட்ட குரல் அல்லது ஒரு பொத்தானை அழுத்தும் கோரிக்கையுடன் தொடங்கியது.","I lost money":"நான் பணத்தை இழந்தேன்","The first hours matter most. Do these steps in order.":"முதல் சில மணி நேரங்கள் மிக முக்கியம். இந்தப் படிகளை வரிசையாகச் செய்யுங்கள்.","Call 1930 now":"இப்போதே 1930 ஐ அழைக்கவும்","Call 1930 right now and give the payment details.":"உடனே 1930 ஐ அழைத்து பணம் செலுத்திய விவரங்களைத் தெரிவியுங்கள்.","Call your bank's official number and ask them to block your card or the payment.":"உங்கள் வங்கியின் அதிகாரப்பூர்வ எண்ணை அழைத்து கார்டு அல்லது பணப் பரிவர்த்தனையைத் தடுக்கச் சொல்லுங்கள்.","Do not delete anything. Take screenshots of messages, numbers and payment receipts.":"எதையும் நீக்காதீர்கள். செய்திகள், எண்கள், பணம் செலுத்திய ரசீதுகளின் ஸ்கிரீன்ஷாட் எடுங்கள்.","Report it on cybercrime.gov.in with those details.":"அந்த விவரங்களுடன் cybercrime.gov.in இல் புகாரளியுங்கள்.","Change the passwords and PINs of your bank, UPI and email.":"வங்கி, UPI, மின்னஞ்சல் கடவுச்சொற்கள் மற்றும் PIN ஐ மாற்றுங்கள்.","Uninstall any app the caller asked you to install.":"அழைத்தவர் நிறுவச் சொன்ன செயலியை நீக்குங்கள்.","Do not pay anyone who offers to get your money back for a fee.":"கட்டணம் வாங்கிக்கொண்டு பணத்தை மீட்டுத் தருவதாகச் சொல்பவர்களுக்குப் பணம் கொடுக்காதீர்கள்.","Scam of the Day":"இன்றைய மோசடி","Warning signs":"எச்சரிக்கை அறிகுறிகள்","What to do":"என்ன செய்ய வேண்டும்","Try it in the checker":"சரிபார்ப்பில் முயற்சிக்கவும்","What should I do now?":"இப்போது நான் என்ன செய்ய வேண்டும்?","Do not click any link, reply or call back":"எந்த இணைப்பையும் கிளிக் செய்யாதீர்கள், பதில் அனுப்பாதீர்கள், திரும்ப அழைக்காதீர்கள்","Do not share any OTP, PIN or password":"எந்த OTP, PIN அல்லது கடவுச்சொல்லையும் பகிராதீர்கள்","Block the number and delete the message":"எண்ணைத் தடுத்து செய்தியை நீக்குங்கள்","Report it (menu: Report a scam)":"புகாரளிக்கவும் (மெனு: மோசடியைப் புகாரளிக்கவும்)","If you paid or shared details, call 1930 now and tell your bank":"பணம் செலுத்தியிருந்தால் அல்லது விவரங்களைப் பகிர்ந்திருந்தால், உடனே 1930 ஐ அழைத்து உங்கள் வங்கிக்குத் தெரிவியுங்கள்","Warn your family and friends":"உங்கள் குடும்பத்தினருக்கும் நண்பர்களுக்கும் எச்சரிக்கை செய்யுங்கள்","Warning words found in your message":"உங்கள் செய்தியில் கண்டறியப்பட்ட எச்சரிக்கை வார்த்தைகள்","Check a message":"செய்தியைச் சரிபார்க்கவும்","Check a screenshot":"ஸ்கிரீன்ஷாட்டைச் சரிபார்க்கவும்","Check a phone number":"தொலைபேசி எண்ணைச் சரிபார்க்கவும்","Check a link and sender":"இணைப்பு மற்றும் அனுப்புநரைச் சரிபார்க்கவும்","Batch Analysis":"பல செய்தி பகுப்பாய்வு","Analytics":"புள்ளிவிவரங்கள்","Scam Guide":"மோசடி வழிகாட்டி","Report a scam":"மோசடியைப் புகாரளிக்கவும்",
  "Check messages and phone numbers. Everything runs on your device.":"செய்திகள் மற்றும் தொலைபேசி எண்களைச் சரிபார்க்கவும். அனைத்தும் உங்கள் சாதனத்திலேயே செயல்படும்.",
  "Single Message":"ஒரு செய்தி", "Batch Analysis":"பல செய்தி பகுப்பாய்வு", "Analytics":"புள்ளிவிவரங்கள்", "Scam Guide":"மோசடி வழிகாட்டி",
  "Check a message":"செய்தியைச் சரிபார்க்கவும்", "Paste an SMS, WhatsApp message or link:":"SMS, WhatsApp செய்தி அல்லது இணைப்பை ஒட்டவும்:", "Analyze Message":"செய்தியைப் பகுப்பாய்வு செய்",
@@ -186,7 +235,7 @@ const LANG={
  "Likely scam type (a best guess from keywords)":"சாத்தியமான மோசடி வகை (சொற்களின் அடிப்படையிலான கணிப்பு)", "What it targets:":"எதை குறிவைக்கிறது:", "Who to contact:":"யாரைத் தொடர்புகொள்ள வேண்டும்:", "If you are in danger or being threatened, call 112. Check numbers on official sites, as they can change.":"ஆபத்தில் இருந்தாலோ மிரட்டப்பட்டாலோ 112-ஐ அழைக்கவும். எண்கள் மாறக்கூடும் என்பதால் அதிகாரப்பூர்வ தளங்களில் சரிபார்க்கவும்.", "Report this scam":"இந்த மோசடியைப் புகாரளிக்கவும்", "Warn family on WhatsApp":"WhatsApp-இல் குடும்பத்தினரை எச்சரிக்கவும்", "Report this number as scam":"இந்த எண்ணை மோசடி எனப் புகாரளிக்கவும்", "Your complaint text (you can edit it):":"உங்கள் புகார் உரை (திருத்தலாம்):", "Copy complaint":"புகாரை நகலெடு", "Copied":"நகலெடுக்கப்பட்டது", "What it targets":"எதை குறிவைக்கிறது", "OTP or card fraud":"OTP அல்லது அட்டை மோசடி", "KYC or personal details scam":"KYC அல்லது தனிப்பட்ட விவர மோசடி", "Prize or lottery scam":"பரிசு அல்லது லாட்டரி மோசடி", "Fake job or easy-money scam":"போலி வேலை அல்லது எளிதான பண மோசடி", "Remote-access scam":"தொலைநிலை அணுகல் மோசடி", "Fake courier or customs scam":"போலி கூரியர் அல்லது சுங்க மோசடி", "Electricity bill scam":"மின்சாரக் கட்டண மோசடி", "Telemarketing or spam calls":"விளம்பர அல்லது ஸ்பேம் அழைப்புகள்", "Fake website (phishing)":"போலி இணையதளம் (ஃபிஷிங்)", "Unknown international caller":"தெரியாத சர்வதேச அழைப்பாளர்", "General suspicious message":"பொதுவான சந்தேகச் செய்தி", "Your bank's official number or app":"உங்கள் வங்கியின் அதிகாரப்பூர்வ எண் அல்லது செயலி", "1930 (National Cyber Crime Helpline)":"1930 (தேசிய இணையக் குற்ற உதவி எண்)", "Do not call back":"மீண்டும் அழைக்க வேண்டாம்", "This does not look like a valid link.":"இது சரியான இணைப்பாகத் தெரியவில்லை.", "Enter a link or a sender first.":"முதலில் இணைப்பு அல்லது அனுப்புநர் விவரத்தை உள்ளிடவும்.", "Enter a phone number first.":"முதலில் தொலைபேசி எண்ணை உள்ளிடவும்.", "Paste a message first.":"முதலில் செய்தியை ஒட்டவும்.", "Paste at least one message.":"குறைந்தது ஒரு செய்தியையாவது ஒட்டவும்."
  },
  hi:{
- "Menu":"मेनू","Check a message":"संदेश की जाँच करें","Check a screenshot":"स्क्रीनशॉट की जाँच करें","Check a phone number":"फ़ोन नंबर की जाँच करें","Check a link and sender":"लिंक और भेजने वाले की जाँच करें","Batch Analysis":"कई संदेशों का विश्लेषण","Analytics":"आँकड़े","Scam Guide":"धोखाधड़ी गाइड","Report a scam":"धोखाधड़ी की रिपोर्ट करें",
+ "Menu":"मेनू","Check a QR code":"QR कोड की जाँच करें","Take a photo of the QR code, or choose a screenshot of it. We read it and show where it leads. We never open it for you.":"QR कोड की फ़ोटो लें या उसका स्क्रीनशॉट चुनें। हम उसे पढ़कर दिखाएँगे कि वह कहाँ ले जाता है। हम उसे खोलते नहीं।","Choose or take a photo of the QR code":"QR कोड की फ़ोटो चुनें या लें","Read QR Code":"QR कोड पढ़ें","Listen":"सुनें","Choose a photo first.":"पहले एक फ़ोटो चुनें।","No QR code found. Try a clearer, closer photo.":"कोई QR कोड नहीं मिला। साफ़, पास से ली गई फ़ोटो आज़माएँ।","This QR code is a payment request. Scanning it takes money from you, it never brings money to you.":"यह QR कोड भुगतान का अनुरोध है। इसे स्कैन करने से आपका पैसा जाता है, आता नहीं।","Check a call":"कॉल की जाँच करें","Tick everything that happened on the call.":"कॉल में जो-जो हुआ, उसे चुनें।","Caller's number (optional)":"कॉल करने वाले का नंबर (वैकल्पिक)","Check Call":"कॉल जाँचें","Tick at least one thing, or enter the caller's number.":"कम से कम एक चीज़ चुनें या नंबर डालें।","They asked for my OTP, PIN, CVV or password":"उन्होंने मेरा OTP, PIN, CVV या पासवर्ड माँगा","They said they are police, CBI, customs or said I will be arrested":"उन्होंने खुद को पुलिस, CBI या कस्टम अधिकारी बताया या गिरफ़्तारी की बात कही","They asked me to install an app (AnyDesk, TeamViewer or similar)":"उन्होंने कोई ऐप (AnyDesk, TeamViewer जैसा) इंस्टॉल करने को कहा","They asked for my Aadhaar, PAN, KYC or bank details":"उन्होंने मेरा आधार, PAN, KYC या बैंक विवरण माँगा","They said my account, SIM or electricity will be blocked or cut":"उन्होंने कहा कि मेरा खाता, सिम या बिजली बंद कर दी जाएगी","They said I won a prize, or offered a job or easy money":"उन्होंने कहा कि मैंने इनाम जीता है, या नौकरी या आसान कमाई का ऑफ़र दिया","They talked about a held parcel, customs or courier fee":"उन्होंने रुके हुए पार्सल, कस्टम या कूरियर फ़ीस की बात की","They asked me to pay a fee or send money right now":"उन्होंने अभी फ़ीस देने या पैसे भेजने को कहा","They told me not to tell anyone or to stay on the call":"उन्होंने किसी को न बताने या कॉल पर बने रहने को कहा","The call started with a recorded voice or 'press 1'":"कॉल रिकॉर्डेड आवाज़ या 'प्रेस 1' से शुरू हुई","Tells you to keep it secret or stay on the call. Real officials do not do this.":"गोपनीय रखने या कॉल पर बने रहने को कहता है। असली अधिकारी ऐसा नहीं करते।","Started with a recorded voice or a request to press a key.":"रिकॉर्डेड आवाज़ या कोई बटन दबाने के अनुरोध से शुरू हुई।","I lost money":"मेरे पैसे चले गए","The first hours matter most. Do these steps in order.":"शुरुआती कुछ घंटे सबसे अहम हैं। ये कदम क्रम से उठाएँ।","Call 1930 now":"अभी 1930 पर कॉल करें","Call 1930 right now and give the payment details.":"अभी 1930 पर कॉल करें और भुगतान का विवरण बताएँ।","Call your bank's official number and ask them to block your card or the payment.":"अपने बैंक के आधिकारिक नंबर पर कॉल करके कार्ड या भुगतान रुकवाएँ।","Do not delete anything. Take screenshots of messages, numbers and payment receipts.":"कुछ भी डिलीट न करें। संदेशों, नंबरों और भुगतान की रसीदों के स्क्रीनशॉट लें।","Report it on cybercrime.gov.in with those details.":"इन विवरणों के साथ cybercrime.gov.in पर शिकायत दर्ज करें।","Change the passwords and PINs of your bank, UPI and email.":"अपने बैंक, UPI और ईमेल के पासवर्ड और PIN बदलें।","Uninstall any app the caller asked you to install.":"कॉल करने वाले ने जो ऐप इंस्टॉल कराया, उसे हटा दें।","Do not pay anyone who offers to get your money back for a fee.":"फ़ीस लेकर पैसे वापस दिलाने का वादा करने वाले को पैसे न दें।","Scam of the Day":"आज का धोखाधड़ी उदाहरण","Warning signs":"चेतावनी के संकेत","What to do":"क्या करें","Try it in the checker":"चेकर में आज़माएँ","What should I do now?":"अब मुझे क्या करना चाहिए?","Do not click any link, reply or call back":"किसी लिंक पर क्लिक न करें, जवाब न दें और वापस कॉल न करें","Do not share any OTP, PIN or password":"कोई OTP, PIN या पासवर्ड साझा न करें","Block the number and delete the message":"नंबर ब्लॉक करें और संदेश हटा दें","Report it (menu: Report a scam)":"रिपोर्ट करें (मेनू: धोखाधड़ी की रिपोर्ट करें)","If you paid or shared details, call 1930 now and tell your bank":"अगर आपने पैसे भेजे या जानकारी दी है, तो अभी 1930 पर कॉल करें और अपने बैंक को बताएँ","Warn your family and friends":"अपने परिवार और दोस्तों को सावधान करें","Warning words found in your message":"आपके संदेश में मिले चेतावनी वाले शब्द","Check a message":"संदेश की जाँच करें","Check a screenshot":"स्क्रीनशॉट की जाँच करें","Check a phone number":"फ़ोन नंबर की जाँच करें","Check a link and sender":"लिंक और भेजने वाले की जाँच करें","Batch Analysis":"कई संदेशों का विश्लेषण","Analytics":"आँकड़े","Scam Guide":"धोखाधड़ी गाइड","Report a scam":"धोखाधड़ी की रिपोर्ट करें",
  "Check messages and phone numbers. Everything runs on your device.":"संदेशों और फ़ोन नंबरों की जाँच करें। सब कुछ आपके डिवाइस पर ही चलता है।", "Single Message":"एक संदेश", "Batch Analysis":"कई संदेशों का विश्लेषण", "Analytics":"आँकड़े", "Scam Guide":"धोखाधड़ी मार्गदर्शिका",
  "Check a message":"संदेश की जाँच करें", "Paste an SMS, WhatsApp message or link:":"SMS, WhatsApp संदेश या लिंक यहाँ डालें:", "Analyze Message":"संदेश का विश्लेषण करें", "Check a screenshot":"स्क्रीनशॉट की जाँच करें", "Upload a screenshot of an SMS or chat. Text is read on this device.":"SMS या चैट का स्क्रीनशॉट अपलोड करें। टेक्स्ट इसी डिवाइस पर पढ़ा जाएगा।", "Choose screenshot (JPG, PNG or WEBP):":"स्क्रीनशॉट चुनें (JPG, PNG या WEBP):", "Read Screenshot":"स्क्रीनशॉट पढ़ें", "Analyze Screenshot":"स्क्रीनशॉट का विश्लेषण करें",
  "Check a phone number":"फ़ोन नंबर की जाँच करें", "Enter the number that called or messaged you:":"जिस नंबर से कॉल या संदेश आया, उसे दर्ज करें:", "Check Number":"नंबर जाँचें", "Check a link and sender":"लिंक और भेजने वाले की जाँच करें", "Paste the suspicious link:":"संदिग्ध लिंक यहाँ डालें:", "Who sent it? Name or number shown (optional):":"किसने भेजा? दिखाया गया नाम या नंबर (वैकल्पिक):", "Check Link / Sender":"लिंक / भेजने वाले की जाँच करें",
@@ -311,6 +360,7 @@ const TYPES=[
 {m:/unpaid toll/,name:"Fake toll or traffic fine scam",aim:"A small payment and your card details, using a fake overdue fine.",call:["Check the real e-challan or toll account on the official website, typing the address yourself","1930 if you paid"]},
 {m:/device is infected/,name:"Tech support scam",aim:"Remote access to your device, and payment for a fake fix.",call:["Do not call the number in the message","1930 if you paid or gave access"],extra:"If you gave remote access, uninstall the app and change your passwords."},
 {m:/buy gift cards/,name:"Gift card or impersonation scam",aim:"Gift card codes, which work like cash and cannot be traced.",call:["Call the person on their real number to check","1930 if you sent codes"],extra:"Contact the gift card company at once. Some unused balance can be frozen."},
+{m:/payment request. Scanning it/,name:"QR code payment scam",aim:"Your money. Scammers say a QR code will pay you, but scanning it and entering your PIN sends money to them.",call:["1930 if you paid"],extra:"Receiving money never needs a QR scan or your UPI PIN."},
 {m:/upfront fee/,name:"Advance-fee loan, job or prize scam",aim:"The fee you pay first. The loan, job or prize never arrives.",call:["1930 if you paid","cybercrime.gov.in to report it"]},
 {m:/investment returns/,name:"Investment scam",aim:"Your savings, through fake trading groups or promised returns.",call:["1930 if you transferred money","cybercrime.gov.in to report the group or number"]},
 {m:/relative who needs money/,name:"Family emergency scam",aim:"Quick money sent in panic to someone pretending to be your relative.",call:["Call your relative on their old number first","1930 if you paid"]},
@@ -402,15 +452,146 @@ function record(type,text,score,hits){
  catch(e){alert("History could not be saved. Your browser storage may be full or blocked. Export your history or free some browser storage.");}
 }
 
+function gauge(score){
+ const p=pct(score),a=-90+p*1.8;
+ return `<svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="Risk ${p} percent" style="--a:${a}deg"><path d="M20 100 A80 80 0 0 1 35.3 53" style="stroke:var(--low)"/><path d="M35.3 53 A80 80 0 0 1 100 20" style="stroke:var(--med)"/><path d="M100 20 A80 80 0 0 1 180 100" style="stroke:var(--high)"/><line class="needle" x1="100" y1="100" x2="100" y2="34" stroke="#25304a" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#25304a"/></svg>`;
+}
+function highlightHtml(t){
+ const rs=[];
+ rules.filter(r=>!/\.\*/.test(r[0].source)).forEach(r=>{const re=new RegExp(r[0].source,"gi");let m;while((m=re.exec(t))&&m[0].length)rs.push([m.index,m.index+m[0].length])});
+ const ur=/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;let m2;while((m2=ur.exec(t)))rs.push([m2.index,m2.index+m2[0].length]);
+ const kw=/\b(infected|virus|hacked|compromised|gift cards?|customs|new number|lost my phone)\b/gi;let m3;while((m3=kw.exec(t)))rs.push([m3.index,m3.index+m3[0].length]);
+ rs.sort((a,b)=>a[0]-b[0]);
+ const mg=[];for(const r of rs){const l=mg[mg.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else mg.push([r[0],r[1]])}
+ let out="",p=0;for(const [a,b] of mg){out+=esc(t.slice(p,a))+"<mark>"+esc(t.slice(a,b))+"</mark>";p=b}
+ return out+esc(t.slice(p));
+}
+function todoHtml(){
+ const items=["Do not click any link, reply or call back","Do not share any OTP, PIN or password","Block the number and delete the message","Report it (menu: Report a scam)","If you paid or shared details, call 1930 now and tell your bank","Warn your family and friends"];
+ return '<div class="todo"><b>'+esc(tr("What should I do now?"))+'</b>'+items.map(x=>'<label><input type="checkbox"><span>'+esc(tr(x))+'</span></label>').join("")+'</div>';
+}
+const DAILY=[
+["KYC update scam","Dear customer, your SBI YONO account will be blocked today. Update KYC now at http://sbi-yono-kyc.top","Banks never ask you to update KYC through a link. Open your bank's own app or visit the branch."],
+["Lucky draw scam","Congratulations! You won Rs 25 lakh in a lucky draw. Pay Rs 999 processing fee to claim your prize.","Real prizes never ask you to pay first. You cannot win a draw you never entered."],
+["Fake job scam","Part time job: like videos and earn Rs 4000 daily. Pay Rs 500 registration fee to start.","Real employers never charge a fee. Easy daily money for simple tasks is a warning sign."],
+["Electricity cut scam","Your electricity will be disconnected tonight at 9:30 pm because your bill is unpaid. Call 9000011111 immediately.","Electricity boards do not threaten cut-offs by SMS. Check your bill on the official website or app."],
+["Fake courier scam","Your parcel is held at customs. Pay Rs 85 customs fee at http://india-post-fee.xyz","Track parcels only in the courier's own app or website. Never pay a fee through a link."],
+["Remote access scam","Your bank account has a problem. Install AnyDesk and tell me the code so I can fix it.","Never install a remote-control app for a caller. It lets them see your OTPs and bank apps."],
+["Fake police scam","This is the cyber cell police. A parcel in your name contains drugs. Do not tell anyone and call 9810099100 now.","Real police never ask for money or secrecy over a call. Hang up, and call 112 if you feel threatened."],
+["Investment group scam","Join our VIP stock tips group. Guaranteed 300% returns in 10 days, double your money.","No investment can guarantee high returns. Use only SEBI-registered advisers."],
+["Family emergency scam","Hi mom, I lost my phone and this is my new number. Please send money urgently, I will explain later.","Call your relative on their old number before sending anything."],
+["Fake fine scam","Final notice: you have an unpaid traffic fine of Rs 500. Pay today at http://echallan-pay.xyz to avoid a late fee.","Check fines only on the official government e-challan website, typing the address yourself."],
+["Tech support scam","Microsoft Security: your computer is infected with a virus. Call 1-800-555-0123 now. Do not shut down your PC.","Real companies never show a phone number in a pop-up or message. Close it and do not call."],
+["Gift card scam","Hi, it's your manager. I'm in a meeting. Buy 5 gift cards of Rs 5000 and send me the codes. Keep this between us.","Call the person on their real number first. Gift card codes work like cash."]];
+let dailyText="";
+function renderDaily(){
+ const d=new Date(),day=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),e=DAILY[day%DAILY.length];
+ dailyText=e[1];const r=analyze(e[1]);
+ $("dailyBox").innerHTML=`<p><small>${esc(d.toLocaleDateString())}</small></p><h3>${esc(e[0])}</h3><div class="bubble">${highlightHtml(e[1])}</div><p><b>${esc(tr("Warning signs"))}</b></p><ul>${r.hits.map(h=>`<li>${esc(tr(h[1]))}</li>`).join("")}</ul><p><b>${esc(tr("What to do"))}</b><br>${esc(e[2])}</p><button class="go" id="dailyTry">${esc(tr("Try it in the checker"))}</button>`;
+}
+document.addEventListener("click",ev=>{if(ev.target.id==="dailyTry"){$("msg").value=dailyText;showView("message")}});
+const CALLQ=[
+["They asked for my OTP, PIN, CVV or password",3,"Mentions an OTP, PIN, CVV or password. Never share these."],
+["They said they are police, CBI, customs or said I will be arrested",3,"Claims to be police or an officer, or tells you to keep it secret."],
+["They asked me to install an app (AnyDesk, TeamViewer or similar)",3,"Asks you to install an app or give remote access."],
+["They asked for my Aadhaar, PAN, KYC or bank details",2,"Asks you to verify or update personal details."],
+["They said my account, SIM or electricity will be blocked or cut",2,"Creates urgency or threatens to block something."],
+["They said I won a prize, or offered a job or easy money",2,"Promises a prize or reward."],
+["They talked about a held parcel, customs or courier fee",2,"Mentions a held parcel, courier or customs fee."],
+["They asked me to pay a fee or send money right now",3,"Asks for an upfront fee before giving a loan, job or prize."],
+["They told me not to tell anyone or to stay on the call",2,"Tells you to keep it secret or stay on the call. Real officials do not do this."],
+["The call started with a recorded voice or 'press 1'",1,"Started with a recorded voice or a request to press a key."]];
+const LOST=["Call 1930 right now and give the payment details.","Call your bank's official number and ask them to block your card or the payment.","Do not delete anything. Take screenshots of messages, numbers and payment receipts.","Report it on cybercrime.gov.in with those details.","Change the passwords and PINs of your bank, UPI and email.","Uninstall any app the caller asked you to install.","Do not pay anyone who offers to get your money back for a fee."];
+$("callList").innerHTML=CALLQ.map((q,i)=>'<label><input type="checkbox" id="cq'+i+'"><span>'+esc(q[0])+'</span></label>').join("");
+$("lostList").innerHTML=LOST.map(x=>'<label><input type="checkbox"><span>'+esc(x)+'</span></label>').join("");
+$("callGo").onclick=()=>{
+ const o=$("callOut"),num=$("callNum").value.trim(),hits=[];
+ CALLQ.forEach((q,i)=>{if($("cq"+i).checked)hits.push([q[1],q[2]])});
+ if(num)phoneCheck(num).forEach(h=>hits.push(h));
+ if(!hits.length){o.hidden=false;o.style.setProperty("--c","var(--med)");o.textContent=tr("Tick at least one thing, or enter the caller's number.");return}
+ const score=hits.reduce((a,h)=>a+h[0],0);
+ record("call",num||"Call",score,hits);
+ show(o,score,hits,"",{kind:"call",text:"Call from "+(num||"an unknown number")+": "+hits.map(h=>h[1]).join(" ")});
+};
+function listenHtml(){return window.speechSynthesis?'<p><button class="small listen">🔊 '+esc(tr("Listen"))+'</button></p>':""}
+function speakResult(button){
+ if(!window.speechSynthesis)return;
+ if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();return;}
+ const panel=button.closest(".out");
+ if(!panel)return;
+ const copy=panel.cloneNode(true);
+ copy.querySelectorAll(".small,.todo,.reportbox,.hl,svg,button,a").forEach(n=>n.remove());
+ const spokenText=copy.textContent.replace(/\s+/g," ").trim();
+ if(!spokenText)return;
+
+ const locale={en:"en-IN",ta:"ta-IN",hi:"hi-IN"}[currentLang]||"en-IN";
+ const utterance=new SpeechSynthesisUtterance(spokenText);
+ utterance.lang=locale;
+ utterance.rate=.88;
+
+ // Use an installed voice matching the selected language, when available.
+ const chooseVoice=()=>{
+   const voices=window.speechSynthesis.getVoices();
+   const prefix=locale.toLowerCase().split("-")[0];
+   const matching=voices.find(v=>(v.lang||"").toLowerCase()===locale.toLowerCase())
+     || voices.find(v=>(v.lang||"").toLowerCase().startsWith(prefix+"-"))
+     || voices.find(v=>(v.lang||"").toLowerCase()===prefix);
+   if(matching)utterance.voice=matching;
+ };
+ chooseVoice();
+ if(!window.speechSynthesis.getVoices().length){
+   window.speechSynthesis.addEventListener("voiceschanged",chooseVoice,{once:true});
+ }
+ window.speechSynthesis.speak(utterance);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest&&e.target.closest("button.listen");
+ if(b)speakResult(b);
+});
+async function decodeQr(file){
+ if(!window.jsQR)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+ const bmp=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+ const cv=document.createElement("canvas");cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+ const cx=cv.getContext("2d");cx.drawImage(bmp,0,0,cv.width,cv.height);
+ const im=cx.getImageData(0,0,cv.width,cv.height),r=window.jsQR(im.data,im.width,im.height);
+ return r?r.data:null;
+}
+function qrResult(payload){
+ const o=$("qrOut");let hits=[],info="";
+ if(/^upi:\/\//i.test(payload)){
+  const q=new URLSearchParams(payload.split("?")[1]||""),pa=q.get("pa")||"",pn=q.get("pn")||"",am=q.get("am"),tn=q.get("tn")||"";
+  info="<p><b>UPI payment QR</b><br>Pays to: "+esc(pn||"(no name)")+" "+esc(pa)+(am?"<br>Amount: Rs "+esc(am):"")+(tn?"<br>Note: "+esc(tn):"")+"</p><p>To RECEIVE money, you never scan a QR code or enter your UPI PIN. Scanning a payment QR and entering your PIN authorises a payment from you. If someone says you must scan a QR or enter your PIN to receive money, do not do it.</p>";
+  hits.push([2,"This QR code is a payment request. Scanning it takes money from you, it never brings money to you."]);
+ }else if(/^https?:\/\//i.test(payload)||/^www\./i.test(payload)){
+  const r=linkCheck(payload,false);hits=r.hits;
+  info="<p><b>This QR code opens this website:</b> "+esc(r.domain)+"</p>";
+ }else{
+  hits=analyze(payload).hits;
+  info="<p><b>This QR code contains text:</b> "+esc(payload.slice(0,200))+"</p>";
+ }
+ const score=hits.reduce((a,h)=>a+h[0],0);
+ record("qr",payload,score,hits);
+ show(o,score,hits,info,{kind:"qr",text:payload});
+}
+$("qrGo").onclick=async()=>{
+ const o=$("qrOut"),f=$("qrFile").files[0],msg=t=>{o.hidden=false;o.style.setProperty("--c","var(--med)");o.textContent=tr(t)};
+ if(!f){msg("Choose a photo first.");return}
+ try{const p=await decodeQr(f);if(!p){msg("No QR code found. Try a clearer, closer photo.");return}qrResult(p)}
+ catch(err){msg("No QR code found. Try a clearer, closer photo.")}
+};
+function setBig(on){document.body.classList.toggle("big",on);$("bigBtn").setAttribute("aria-pressed",on?"true":"false");try{localStorage.setItem("sd_big",on?"1":"0")}catch(e){}}
+$("bigBtn").onclick=()=>setBig(!document.body.classList.contains("big"));
+try{if(localStorage.getItem("sd_big")==="1")setBig(true)}catch(e){}
 function show(el,score,hits,extra,ctx){
  const [label,c]=level(score);
  el.hidden=false;
  el._ctx=ctx?{kind:ctx.kind,text:ctx.text,hits}:null;
- if(ctx&&score>=2)extra=(extra||"")+typesHtml(hits)+`<p><button class="small repscam">${esc(tr("Report this scam"))}</button><a class="small" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Scam alert: a message like this was flagged as "+label+" by Scam Detector. Never share your OTP or click unknown links.")}">${esc(tr("Warn family on WhatsApp"))}</a></p><div class="reportbox" hidden></div>`;
+ if(ctx&&ctx.kind==="message"&&score>=2){const hb=highlightHtml(ctx.text);if(hb.includes("<mark>"))extra=(extra||"")+'<div class="hl"><b>'+esc(tr("Warning words found in your message"))+'</b><p>'+hb+'</p></div>'}
+ if(ctx&&score>=2)extra=(extra||"")+typesHtml(hits)+todoHtml()+`<p><button class="small repscam">${esc(tr("Report this scam"))}</button><a class="small" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Scam alert: a message like this was flagged as "+label+" by Scam Detector. Never share your OTP or click unknown links.")}">${esc(tr("Warn family on WhatsApp"))}</a></p><div class="reportbox" hidden></div>`;
  el.style.setProperty("--c",`var(--${c})`);
- el.innerHTML=`<h3>${label} (${pct(score)}%)</h3>`+
+ el.innerHTML=gauge(score)+`<h3>${label} (${pct(score)}%)</h3>`+
   (hits.length?`<ul>${hits.map(h=>`<li>${esc(tr(h[1]))}</li>`).join("")}</ul>`:"<p>No common warning signs found.</p>")+
-  `<p>${esc(tr("Do not click links or reply until you confirm with the official app or number."))}</p>`+(extra||"");
+  `<p>${esc(tr("Do not click links or reply until you confirm with the official app or number."))}</p>`+(extra||"")+listenHtml();
 }
 
 $("go").onclick=()=>{
@@ -592,7 +773,7 @@ $('ocrgo').addEventListener('click',async()=>{
 
 
 // ===== Side menu (three-line button) =====
-const VIEWS={message:["single","card-message","Check a message"],screenshot:["single","card-screenshot","Check a screenshot"],phone:["single","card-phone","Check a phone number"],link:["single","card-link","Check a link and sender"],batch:["batch",null,"Batch Analysis"],analytics:["analytics",null,"Analytics"],guide:["guide",null,"Scam Guide"],report:[null,null,"Report a scam"]};
+const VIEWS={message:["single","card-message","Check a message"],screenshot:["single","card-screenshot","Check a screenshot"],phone:["single","card-phone","Check a phone number"],link:["single","card-link","Check a link and sender"],batch:["batch",null,"Batch Analysis"],analytics:["analytics",null,"Analytics"],guide:["guide",null,"Scam Guide"],report:[null,null,"Report a scam"],daily:[null,null,"Scam of the Day"],call:[null,null,"Check a call"],qr:[null,null,"Check a QR code"],lost:[null,null,"I lost money"]};
 function openMenu(){$("drawer").classList.add("open");$("drawer").setAttribute("aria-hidden","false");$("overlay").hidden=false;$("menuBtn").setAttribute("aria-expanded","true");document.body.style.overflow="hidden"}
 function closeMenu(){$("drawer").classList.remove("open");$("drawer").setAttribute("aria-hidden","true");$("overlay").hidden=true;$("menuBtn").setAttribute("aria-expanded","false");document.body.style.overflow=""}
 function showView(v){
@@ -601,6 +782,8 @@ function showView(v){
  else["single","batch","analytics","guide"].forEach(t=>$("tab-"+t).hidden=true);
  ["card-message","card-screenshot","card-phone","card-link"].forEach(id=>$(id).hidden=!(tab==="single"&&id===card));
  $("card-report").hidden=(v!=="report");
+ $("tab-daily").hidden=(v!=="daily");if(v==="daily")renderDaily();
+ $("tab-call").hidden=(v!=="call");$("tab-qr").hidden=(v!=="qr");$("tab-lost").hidden=(v!=="lost");
  $("viewTitle").textContent=title;
  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
  closeMenu();window.scrollTo(0,0);
@@ -608,6 +791,9 @@ function showView(v){
 $("menuBtn").onclick=openMenu;$("menuClose").onclick=closeMenu;$("overlay").onclick=closeMenu;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function setTheme(dark){document.body.classList.toggle("dark",dark);const b=$("themeBtn");b.textContent=dark?"☀️":"🌙";b.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");try{localStorage.setItem("sd_theme",dark?"dark":"light")}catch(e){}}
+$("themeBtn").onclick=()=>setTheme(!document.body.classList.contains("dark"));
+try{if(localStorage.getItem("sd_theme")==="dark")setTheme(true)}catch(e){}
 showView("message");
 </script>
 </body>
