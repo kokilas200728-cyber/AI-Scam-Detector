@@ -166,7 +166,7 @@ body.big,.big p,.big li,.big label,.big td,.big th,.big input,.big textarea,.big
 
 <section id="tab-lost" hidden><div class="card"><h2>I lost money</h2><p>The first hours matter most. Do these steps in order.</p><div id="lostList" class="todo"></div><a class="small" href="tel:1930">Call 1930 now</a><a class="small" href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a><a class="small" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">sancharsaathi.gov.in</a></div></section>
 
-<section id="tab-qr" hidden><div class="card"><h2>Check a QR code</h2><p>Take a photo of the QR code, or choose a screenshot of it. We read it and show where it leads. We never open it for you.</p><label for="qrFile">Choose or take a photo of the QR code</label><input type="file" id="qrFile" accept="image/*><button class="go" id="qrGo">Read QR Code</button><div class="out" id="qrOut" aria-live="polite" hidden></div></div></section>
+<section id="tab-qr" hidden><div class="card"><h2>Check a QR code</h2><p>Take a photo of the QR code, or choose a screenshot of it. We read it and show where it leads. We never open it for you.</p><label for="qrFile">Choose or take a photo of the QR code</label><input type="file" id="qrFile" accept="image/*" capture="environment"><button class="go" id="qrGo">Read QR Code</button><div class="out" id="qrOut" aria-live="polite" hidden></div></div></section>
 
 <section id="tab-guide" hidden><div class="card"><h2>Common scams and what to do</h2><div id="guideList"></div><p><b>If you think you are being scammed:</b> stop, do not click or pay, and do not share any OTP. If money was lost, call 1930 at once.</p></div></section>
 
@@ -514,39 +514,12 @@ $("callGo").onclick=()=>{
  show(o,score,hits,"",{kind:"call",text:"Call from "+(num||"an unknown number")+": "+hits.map(h=>h[1]).join(" ")});
 };
 function listenHtml(){return window.speechSynthesis?'<p><button class="small listen">🔊 '+esc(tr("Listen"))+'</button></p>':""}
-function speakResult(button){
- if(!window.speechSynthesis)return;
- if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();return;}
- const panel=button.closest(".out");
- if(!panel)return;
- const copy=panel.cloneNode(true);
- copy.querySelectorAll(".small,.todo,.reportbox,.hl,svg,button,a").forEach(n=>n.remove());
- const spokenText=copy.textContent.replace(/\s+/g," ").trim();
- if(!spokenText)return;
-
- const locale={en:"en-IN",ta:"ta-IN",hi:"hi-IN"}[currentLang]||"en-IN";
- const utterance=new SpeechSynthesisUtterance(spokenText);
- utterance.lang=locale;
- utterance.rate=.88;
-
- // Use an installed voice matching the selected language, when available.
- const chooseVoice=()=>{
-   const voices=window.speechSynthesis.getVoices();
-   const prefix=locale.toLowerCase().split("-")[0];
-   const matching=voices.find(v=>(v.lang||"").toLowerCase()===locale.toLowerCase())
-     || voices.find(v=>(v.lang||"").toLowerCase().startsWith(prefix+"-"))
-     || voices.find(v=>(v.lang||"").toLowerCase()===prefix);
-   if(matching)utterance.voice=matching;
- };
- chooseVoice();
- if(!window.speechSynthesis.getVoices().length){
-   window.speechSynthesis.addEventListener("voiceschanged",chooseVoice,{once:true});
- }
- window.speechSynthesis.speak(utterance);
-}
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest("button.listen");
- if(b)speakResult(b);
+ const b=e.target.closest&&e.target.closest("button.listen");if(!b||!window.speechSynthesis)return;
+ if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+ const c=b.closest(".out").cloneNode(true);c.querySelectorAll(".small,.todo,.reportbox,.hl,svg,button,a").forEach(n=>n.remove());
+ const u=new SpeechSynthesisUtterance(c.textContent.replace(/\s+/g," ").trim());
+ u.lang={en:"en-IN",ta:"ta-IN",hi:"hi-IN"}[currentLang]||"en-IN";u.rate=.9;speechSynthesis.speak(u);
 });
 async function decodeQr(file){
  if(!window.jsQR)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
